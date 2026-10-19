@@ -1,16 +1,18 @@
 <img src="./src/icon.svg" width="100" /><br>
 # Virtual Cursor
 <i>Turns any world object into a controllable cursor with event-driven movement, Homing/Snapping magnet, solids, and interact input, that supports All Inputs e.g gamepad, touch, mouse, and keyboard.</i> <br>
-### Version 1.2.2.0
+### Version 1.3.0.0
 
-[<img src="https://placehold.co/200x50/4493f8/FFF?text=Download&font=montserrat" width="200"/>](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/releases/download/salmanshh_virtual_cursor-1.2.2.0.c3addon/salmanshh_virtual_cursor-1.2.2.0.c3addon)
+[<img src="https://placehold.co/200x50/4493f8/FFF?text=Download&font=montserrat" width="200"/>](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/releases/download/salmanshh_virtual_cursor-1.3.0.0.c3addon/salmanshh_virtual_cursor-1.3.0.0.c3addon)
 <br>
 <sub> [See all releases](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/releases) </sub> <br>
 
-#### What's New in 1.2.2.0
-- **Added:** - Set Position Control action + Has Position Control condition, so a Tween, UI transition or another addon can borrow the object's position and hand it back. Debugger gains an Owns Position row.
-- **Changed:** - Movement state survives a handover, so switching back resumes from the object's current position. Reported velocity reads zero while External, and control always restores to Behavior on load. Ownership now flips through one _setPositionOwnership() setter (ACE, debugger, external addons) instead of assigning the field directly
-- **Fixed:** No more tug of war when another system moves the cursor: while control is External the behavior writes no position, so scripted moves can't stutter or leave the cursor pinned to a constraint edge.
+#### What's New in 1.3.0.0
+- **Added:** - Controls property (and Set controls action): Arrow keys (classic), Gamepad, Arrow keys + Gamepad, WASD, WASD + Gamepad, or all of them. Gamepad uses the left stick with the Gamepad object dead zone. Every option except the classic one also binds Enter/Space and gamepad A to the "interact" input.
+- **Added:** - Auto Hide On Pointer property (off by default): hides the cursor when the real mouse or touch is used and shows it again on cursor input.
+- **Added:** - The shared cursor registry now also offers getLayer, isUserEnabled and snapTo, so UIForge and ButtonKit can work with the cursor automatically.
+- **Changed:** - Default Controls is now labelled Use Controls. It is the same property with the same meaning; existing projects keep arrow-key controls exactly as before.
+- **Fixed:** - Comments referred to a Set Axis action that does not exist.
 
 <sub>[View full changelog](#changelog)</sub>
 
@@ -55,10 +57,12 @@ npm run dev
 | Deceleration | Rate of deceleration when axis input is zero, in pixels per second squared. | float |
 | Directions | Limits the axes the cursor can move along. Up & Down disables horizontal movement; Left & Right disables vertical movement; 4 Directions snaps to the dominant axis; 8 Directions allows full free movement. | combo |
 | Allow Sliding | When enabled, the cursor slides along solid obstacles rather than stopping on contact. When disabled, all velocity is zeroed on any solid hit. | check |
-| Default Controls | If enabled, arrow keys control movement. Otherwise, use the Simulate Control actions to drive movement from the event sheet. | check |
+| Use Controls | If enabled, the built-in controls chosen in Controls move the cursor (arrow keys by default). Otherwise, use the Simulate Control actions to drive movement from the event sheet. | check |
 | Hover Detection | How 'Is Hovering' decides the cursor is over an object. Point: the cursor's origin point must be inside the target's collision shape (mouse-like). Overlap: the cursor's own collision shape must overlap the target's. | combo |
 | Bounce | Which surfaces the cursor reflects off (a lossless bounce, like the Bullet behavior) instead of stopping or sliding. Best with momentum (Set Velocity); held axis input into a wall overrides it. | combo |
 | Enabled | Whether the behavior is initially enabled or disabled. | check |
+| Controls | Which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves exactly like earlier versions. Every other option also binds Enter/Space (keyboard) and A (gamepad) to the "interact" input. Gamepad uses the left stick and the Gamepad object's dead zone. | combo |
+| Auto Hide On Pointer | Hide the cursor when the player moves the real mouse or touches the screen, and show it again on the next cursor input. While hidden, UI addons such as ButtonKit ignore it. | check |
 
 
 ---
@@ -99,7 +103,8 @@ npm run dev
 | Set Constraint Bounds | Sets a custom constraint rectangle. Pass all zeros to reset to full layout bounds. | Left             *(number)* <br>Top             *(number)* <br>Right             *(number)* <br>Bottom             *(number)* <br> |
 | Set Constraint Bounds to Object | Confines the cursor to a rectangle centered on the picked object, tracking its position automatically every tick. Half Width and Half Height set how far the cursor can move from the object's center in each direction — e.g. 100, 75 creates a 200×150 rectangle. Read ConstraintBoundsObjectUID to pick the same object in events (e.g. apply effects to the correct panel). | Object             *(object)* <br>Half Width             *(number)* <br>Half Height             *(number)* <br> |
 | Set Constrain To Layout | Clamps cursor inside layout bounds and fires On Layout Edge Hit. | Enabled             *(boolean)* <br> |
-| Set default controls | Enable or disable the built-in arrow key controls. When disabled, use the Simulate Control action to drive movement from the event sheet. | Enabled             *(boolean)* <br> |
+| Set controls | Choose which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves like earlier versions; every other option also binds Enter/Space and gamepad A to the "interact" input. | Controls             *(combo)* <br> |
+| Set default controls | Enable or disable the built-in controls (arrow keys unless the Controls property or Set controls chose otherwise). When disabled, use the Simulate Control action to drive movement from the event sheet. | Enabled             *(boolean)* <br> |
 | Set Direction Mode | Limits the axes the cursor can move along. Up & Down disables horizontal movement; Left & Right disables vertical movement; 4 Directions snaps to the dominant axis per tick; 8 Directions allows full free movement. | Mode             *(combo)* <br> |
 | Set Enabled | Enables or disables the Virtual Cursor behavior. | Enabled             *(boolean)* <br> |
 | Set Ignoring Input | When enabled, all movement input is ignored — arrow keys are not read and every Simulate action (Simulate Control / Axis / Mouse / Direct Mouse Position / Interact) does nothing. The cursor coasts to a stop while still ticking; direct drives like Set Position and Set Velocity still work. Use it to freeze input for cutscenes or menus. | State             *(combo)* <br> |
@@ -168,6 +173,13 @@ npm run dev
 
 ---
 ## Changelog
+
+**1.3.0.0**
+- **Added:** - Controls property (and Set controls action): Arrow keys (classic), Gamepad, Arrow keys + Gamepad, WASD, WASD + Gamepad, or all of them. Gamepad uses the left stick with the Gamepad object dead zone. Every option except the classic one also binds Enter/Space and gamepad A to the "interact" input.
+- **Added:** - Auto Hide On Pointer property (off by default): hides the cursor when the real mouse or touch is used and shows it again on cursor input.
+- **Added:** - The shared cursor registry now also offers getLayer, isUserEnabled and snapTo, so UIForge and ButtonKit can work with the cursor automatically.
+- **Changed:** - Default Controls is now labelled Use Controls. It is the same property with the same meaning; existing projects keep arrow-key controls exactly as before.
+- **Fixed:** - Comments referred to a Set Axis action that does not exist.
 
 **1.2.2.0**
 - **Added:** - Set Position Control action + Has Position Control condition, so a Tween, UI transition or another addon can borrow the object's position and hand it back. Debugger gains an Owns Position row.

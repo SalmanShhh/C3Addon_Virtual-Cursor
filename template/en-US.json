@@ -44,8 +44,8 @@
             "desc": "When enabled, the cursor slides along solid obstacles rather than stopping on contact. When disabled, all velocity is zeroed on any solid hit."
           },
           "defaultControls": {
-            "name": "Default Controls",
-            "desc": "If enabled, arrow keys control movement. Otherwise, use the Simulate Control actions to drive movement from the event sheet."
+            "name": "Use Controls",
+            "desc": "If enabled, the built-in controls chosen in Controls move the cursor (arrow keys by default). Otherwise, use the Simulate Control actions to drive movement from the event sheet."
           },
           "hoverMode": {
             "name": "Hover Detection",
@@ -68,6 +68,22 @@
           "enabled": {
             "name": "Enabled",
             "desc": "Whether the behavior is initially enabled or disabled."
+          },
+          "controlScheme": {
+            "name": "Controls",
+            "desc": "Which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves exactly like earlier versions. Every other option also binds Enter/Space (keyboard) and A (gamepad) to the \"interact\" input. Gamepad uses the left stick and the Gamepad object's dead zone.",
+            "items": {
+              "arrows": "Arrow keys (classic)",
+              "gamepad": "Gamepad",
+              "arrows_gamepad": "Arrow keys + Gamepad",
+              "wasd": "WASD",
+              "wasd_gamepad": "WASD + Gamepad",
+              "all": "Arrow keys + WASD + Gamepad"
+            }
+          },
+          "autoHideOnPointer": {
+            "name": "Auto Hide On Pointer",
+            "desc": "Hide the cursor when the player moves the real mouse or touches the screen, and show it again on the next cursor input. While hidden, UI addons such as ButtonKit ignore it."
           }
         },
         "actions": {
@@ -518,10 +534,29 @@
               }
             }
           },
+          "SetControls": {
+            "list-name": "Set controls",
+            "display-text": "{my}: Set controls to {0}",
+            "description": "Choose which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves like earlier versions; every other option also binds Enter/Space and gamepad A to the \"interact\" input.",
+            "params": {
+              "scheme": {
+                "name": "Controls",
+                "desc": "Built-in controls to read",
+                "items": {
+                  "arrows": "Arrow keys (classic)",
+                  "gamepad": "Gamepad",
+                  "arrows_gamepad": "Arrow keys + Gamepad",
+                  "wasd": "WASD",
+                  "wasd_gamepad": "WASD + Gamepad",
+                  "all": "Arrow keys + WASD + Gamepad"
+                }
+              }
+            }
+          },
           "SetDefaultControls": {
             "list-name": "Set default controls",
             "display-text": "{my}: Set default controls {0}",
-            "description": "Enable or disable the built-in arrow key controls. When disabled, use the Simulate Control action to drive movement from the event sheet.",
+            "description": "Enable or disable the built-in controls (arrow keys unless the Controls property or Set controls chose otherwise). When disabled, use the Simulate Control action to drive movement from the event sheet.",
             "params": {
               "state": {
                 "name": "Enabled",

@@ -24,7 +24,7 @@ export const expose = true;
 // Direction combo index → [axisX, axisY].
 // Diagonal components are left at ±1 — the _tick() velocity integration
 // normalises vectors with length > 1 before applying acceleration, matching
-// the same diagonal-normalisation that SetAxis raw values go through.
+// the same diagonal-normalisation that the built-in controls go through.
 const DIRECTION_VECTORS = [
   [ 0, -1], // 0: up
   [ 0,  1], // 1: down

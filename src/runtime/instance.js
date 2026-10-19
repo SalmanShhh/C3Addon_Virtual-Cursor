@@ -15,6 +15,19 @@ const HOVER_MODE_OVERLAP = 1; // hover when the cursor and target collision shap
 // module. Each entry is a small read-only contract object, so consumers never reach
 // into this behavior's internals.
 const CURSOR_REGISTRY_KEY = "__salmanshh_virtual_cursor_pointers__";
+
+// Controls property (combo index → inputs read while Use Controls is on). Index 0 is the
+// classic arrow-key behaviour and keeps its original code path untouched.
+const CONTROL_SCHEMES = [
+  { arrows: true,  wasd: false, gamepad: false }, // 0 Arrow keys (classic)
+  { arrows: false, wasd: false, gamepad: true  }, // 1 Gamepad
+  { arrows: true,  wasd: false, gamepad: true  }, // 2 Arrow keys + Gamepad
+  { arrows: false, wasd: true,  gamepad: false }, // 3 WASD
+  { arrows: false, wasd: true,  gamepad: true  }, // 4 WASD + Gamepad
+  { arrows: true,  wasd: true,  gamepad: true  }, // 5 Arrow keys + WASD + Gamepad
+];
+const CONTROL_INTERACT_ID = "interact";
+const GAMEPAD_SCAN_INTERVAL_TICKS = 60;
 function getCursorRegistry() {
   let registry = globalThis[CURSOR_REGISTRY_KEY];
   if (!registry) {
@@ -48,11 +61,40 @@ export default function (parentClass) {
       // COMBO: 0=None, 1=Solids Only, 2=Constraints Only, 3=Solids and Constraints
       this._setBounceMode(properties[7]);
       this._enabled         = !!properties[8]; // boolean CHECK — kept last to match panel order
+      // Appended in 1.3; projects saved before then read undefined → classic behaviour.
+      this._controlScheme   = CONTROL_SCHEMES[properties[9]] ? properties[9] : 0; // COMBO index
+      this._autoHideOnPointer = !!properties[10]; // boolean CHECK
+
+      // ── Built-in gamepad / keyboard-interact controls (Controls property) ──
+      // The Gamepad object pushes its state in "gamepadinputupdate"; the latest pad is
+      // cached here and read during _tick(). Bound lazily, only when a scheme needs it.
+      this._gamepadType          = null;
+      this._gamepadPad           = null;
+      this._gamepadScanTick      = -GAMEPAD_SCAN_INTERVAL_TICKS;
+      this._onGamepadInput       = (e) => {
+        const pads = (e?.detail ?? e)?.gamepads;
+        if (Array.isArray(pads)) this._gamepadPad = pads.find((p) => p?.index === 0) ?? pads[0] ?? null;
+      };
+      this._onGamepadDisconnected = () => { this._gamepadPad = null; };
+      this._controlInteractHeld  = false; // interact held through the built-in controls
+
+      // ── Auto hide on pointer ─────────────────────────────────────────────
+      // _autoHidden is true only while THIS behaviour hid the instance, so a cursor the
+      // event sheet hid is never shown again by us.
+      this._autoHidden      = false;
+      this._pendingAutoHide = false;
+      this._onRuntimePointer = (e) => {
+        if (e?.type === "pointerdown" || (e?.pointerType !== "touch" && !(e?.movementX === 0 && e?.movementY === 0))) {
+          this._pendingAutoHide = true;
+        }
+      };
+      if (this._autoHideOnPointer) this._listenToPointers(true);
 
       // Publish this cursor to the shared pointer registry (see CURSOR_REGISTRY_KEY) so
       // UI addons can treat it as a pointer with no event wiring. The accessors are read
       // lazily each frame, so referencing state initialised later in this constructor
-      // (e.g. _interactStates) is fine.
+      // (e.g. _interactStates) is fine. getPosition / isInteracting / isEnabled are the
+      // original 1.x contract; getLayer / isUserEnabled / snapTo were added in 1.3.
       this._pointerContract = {
         getPosition:   () => [this.instance?.x ?? 0, this.instance?.y ?? 0],
         isInteracting: () => {
@@ -61,7 +103,12 @@ export default function (parentClass) {
           }
           return false;
         },
-        isEnabled:     () => this._enabled !== false,
+        // Pointer consumers ignore a cursor that is auto-hidden.
+        isEnabled:     () => this._enabled !== false && !this._autoHidden,
+        getLayer:      () => this.instance?.layer ?? null,
+        // Switched on by the user, ignoring auto-hide (used to decide who owns the stick).
+        isUserEnabled: () => this._enabled !== false,
+        snapTo:        (x, y, layer) => this._snapTo(x, y, layer),
       };
       getCursorRegistry().add(this._pointerContract);
 
@@ -224,7 +271,7 @@ export default function (parentClass) {
       // SimulateControl sets these each tick it is called, then _tick()
       // consumes and clears them.  If not called for a tick the effective
       // axis reverts to (0,0) and the cursor decelerates naturally.
-      // Separate from _axisX/_axisY so SetAxis (persistent gamepad input)
+      // Separate from _axisX/_axisY so the persistent axis (built-in controls)
       // and SimulateControl (per-tick event-sheet input) don't conflict.
       this._simulatedAxisX    = 0;
       this._simulatedAxisY    = 0;
@@ -358,6 +405,139 @@ export default function (parentClass) {
       inst.y = y;
     }
 
+    // ── Built-in controls (Controls property, schemes 1-5) ──────────────────────
+
+    // Reads keyboard keys and/or the gamepad left stick into _axisX/_axisY, and drives the
+    // "interact" input from Enter/Space or gamepad A. Scheme 0 (classic) never comes here.
+    _readControlScheme(scheme) {
+      const kb = this.runtime.keyboard;
+      let ax = 0;
+      let ay = 0;
+      if (kb && scheme.arrows) {
+        if (kb.isKeyDown(37)) ax -= 1; // Left arrow
+        if (kb.isKeyDown(39)) ax += 1; // Right arrow
+        if (kb.isKeyDown(38)) ay -= 1; // Up arrow
+        if (kb.isKeyDown(40)) ay += 1; // Down arrow
+      }
+      if (kb && scheme.wasd) {
+        if (kb.isKeyDown(65)) ax -= 1; // A
+        if (kb.isKeyDown(68)) ax += 1; // D
+        if (kb.isKeyDown(87)) ay -= 1; // W
+        if (kb.isKeyDown(83)) ay += 1; // S
+      }
+
+      let padInteract = false;
+      if (scheme.gamepad) {
+        const pad = this._getGamepadState();
+        if (pad) {
+          const deadZone = Math.min(0.95, Math.max(0, Number(this._gamepadType?.deadZone) || 0.25));
+          const shape = (v) => {
+            const n = Number(v) || 0;
+            const a = Math.abs(n);
+            return a <= deadZone ? 0 : (Math.sign(n) * (a - deadZone)) / (1 - deadZone);
+          };
+          ax += shape(pad.axes?.[0]);
+          ay += shape(pad.axes?.[1]);
+          const a = pad.buttons?.[0];
+          padInteract = !!(a && (a.pressed || a.value > 0.5));
+        }
+      }
+
+      this._axisX = Math.max(-1, Math.min(1, ax));
+      this._axisY = Math.max(-1, Math.min(1, ay));
+
+      const keyInteract = !!(kb && (scheme.arrows || scheme.wasd) && (kb.isKeyDown(13) || kb.isKeyDown(32))); // Enter / Space
+      this._setControlInteract(padInteract || keyInteract);
+    }
+
+    // Presses / releases "interact" exactly like the Press / Release Interact actions,
+    // but only on edges of the built-in controls, so event-sheet presses are not clobbered.
+    _setControlInteract(held) {
+      const next = !!held;
+      if (next === this._controlInteractHeld) return;
+      this._controlInteractHeld = next;
+      this._interactStates.set(CONTROL_INTERACT_ID, next);
+      if (next) {
+        this._lastInteractPressedId = CONTROL_INTERACT_ID;
+        this._trigger("OnInteractPressed");
+      } else {
+        this._lastInteractReleasedId = CONTROL_INTERACT_ID;
+        this._trigger("OnInteractReleased");
+      }
+    }
+
+    _getGamepadState() {
+      if (!this._gamepadType) {
+        const objects = this.runtime.objects;
+        let type = objects?.Gamepad ?? null;
+        // A renamed Gamepad object is found by its script interface, at most once a second.
+        const tick = this.runtime.tickCount ?? 0;
+        if (!type && objects && tick - this._gamepadScanTick >= GAMEPAD_SCAN_INTERVAL_TICKS) {
+          this._gamepadScanTick = tick;
+          type = Object.values(objects).find(
+            (t) => typeof t?.deadZone === "number" && typeof t?.addEventListener === "function"
+          ) ?? null;
+        }
+        if (!type || typeof type.addEventListener !== "function") return null;
+        this._gamepadType = type;
+        type.addEventListener("gamepadinputupdate", this._onGamepadInput);
+        type.addEventListener("gamepaddisconnected", this._onGamepadDisconnected);
+      }
+      return this._gamepadPad;
+    }
+
+    _unbindGamepad() {
+      const type = this._gamepadType;
+      if (type && typeof type.removeEventListener === "function") {
+        type.removeEventListener("gamepadinputupdate", this._onGamepadInput);
+        type.removeEventListener("gamepaddisconnected", this._onGamepadDisconnected);
+      }
+      this._gamepadType = null;
+      this._gamepadPad  = null;
+    }
+
+    // ── Auto hide on pointer ────────────────────────────────────────────────────
+
+    _listenToPointers(listen) {
+      const runtime = this.runtime;
+      const method  = listen ? "addEventListener" : "removeEventListener";
+      if (!runtime || typeof runtime[method] !== "function") return;
+      runtime[method]("pointermove", this._onRuntimePointer);
+      runtime[method]("pointerdown", this._onRuntimePointer);
+    }
+
+    _autoHide() {
+      const inst = this.instance;
+      if (!inst || this._autoHidden || inst.isVisible === false) return;
+      inst.isVisible   = false;
+      this._autoHidden = true;
+    }
+
+    _autoShow() {
+      if (!this._autoHidden) return;
+      this._autoHidden = false;
+      if (this.instance) this.instance.isVisible = true;
+    }
+
+    // Cross-addon contract: move the cursor onto (x, y) given in `layer`'s coordinates
+    // (e.g. onto the button UIForge just focused). Converts between layers through CSS
+    // pixels, and does nothing while another system owns the position.
+    _snapTo(x, y, layer) {
+      const inst = this.instance;
+      if (!inst || !this._ownsPosition || !this._enabled) return;
+      let tx = Number(x);
+      let ty = Number(y);
+      if (!Number.isFinite(tx) || !Number.isFinite(ty)) return;
+      const own = inst.layer;
+      if (layer && own && layer !== own &&
+          typeof layer.layerToCssPx === "function" && typeof own.cssPxToLayer === "function") {
+        const [cx, cy] = layer.layerToCssPx(tx, ty);
+        [tx, ty] = own.cssPxToLayer(cx, cy);
+      }
+      this._setPosition(tx, ty);
+      this._autoShow();
+    }
+
     /**
      * Called every frame by the C3 runtime while _setTicking(true).
      * Order: velocity → homing → move → solid collision → layout clamp
@@ -392,32 +572,12 @@ export default function (parentClass) {
       // Default controls: read arrow key state from the C3 runtime's keyboard
       // plugin (if present in the project) and write into _axisX/_axisY.
       // Only active when _defaultControls is true; event-sheet-driven input
-      // (SetAxis / SimulateControl) can still override via _axisX/_axisY or
-      // the simulated-axis scratch fields respectively.
-      if (this._ignoringInput) {
-        // Ignoring input: arrow keys aren't read and the Simulate ACEs no-op, so
-        // force the axis and any pending simulated/mouse input to zero — the
-        // cursor coasts to a stop. Direct drives (Set Position/Velocity) still work.
-        this._axisX = 0;
-        this._axisY = 0;
-        this._simulatedAxisX   = 0;
-        this._simulatedAxisY   = 0;
-        this._hasSimulatedAxis = false;
-        this._hasMouseTarget   = false;
-      } else if (this._defaultControls) {
-        const kb = this.runtime.keyboard;
-        if (kb) {
-          this._axisX = 0;
-          this._axisY = 0;
-          if (kb.isKeyDown(37)) this._axisX -= 1; // Left arrow
-          if (kb.isKeyDown(39)) this._axisX += 1; // Right arrow
-          if (kb.isKeyDown(38)) this._axisY -= 1; // Up arrow
-          if (kb.isKeyDown(40)) this._axisY += 1; // Down arrow
-        }
-      }
+      // (Simulate Axis / Simulate Control) can still override via
+      // the simulated-axis scratch fields.
+      this._readInput();
 
       // Resolve effective axis: SimulateControl (per-tick) takes precedence
-      // over SetAxis (persistent) for this frame, then the simulated values
+      // over the persistent axis for this frame, then the simulated values
       // are cleared so the cursor decelerates if SimulateControl is not called
       // again next tick.
       let axisX = this._axisX;
@@ -1284,6 +1444,8 @@ export default function (parentClass) {
 
     _release() {
       getCursorRegistry().delete(this._pointerContract);
+      this._unbindGamepad();
+      this._listenToPointers(false);
       super._release();
     }
 
@@ -1328,7 +1490,9 @@ export default function (parentClass) {
      * @returns {object}
      */
     _saveToJson() {
-      return {};
+      // Only what can't be rebuilt: whether this behaviour (not the event sheet) hid the
+      // instance, so a cursor saved while auto-hidden still comes back on input.
+      return this._autoHidden ? { autoHidden: true } : {};
     }
 
     /**
@@ -1352,6 +1516,10 @@ export default function (parentClass) {
       this._interactStates.clear();
       this._lastInteractPressedId  = "";
       this._lastInteractReleasedId = "";
+      this._controlInteractHeld    = false;
+      // Saves from before 1.3 have no autoHidden field.
+      this._autoHidden      = !!o?.autoHidden;
+      this._pendingAutoHide = false;
       // Transient hover result; recomputed on the next Is Hovering check.
       this._hoveredUID = -1;
       // Drop the Set Position history so the first post-load Set Position doesn't
@@ -1365,6 +1533,43 @@ export default function (parentClass) {
       // re-seed the angle next frame so the load doesn't count as a spin.
       this._totalRotation = 0;
       this._hasRotAngle   = false;
+    }
+
+    // Input stage of _tick(): built-in controls into _axisX/_axisY, then auto hide/show.
+    _readInput() {
+      if (this._ignoringInput) {
+        // Ignoring input: arrow keys aren't read and the Simulate ACEs no-op, so
+        // force the axis and any pending simulated/mouse input to zero — the
+        // cursor coasts to a stop. Direct drives (Set Position/Velocity) still work.
+        this._axisX = 0;
+        this._axisY = 0;
+        this._simulatedAxisX   = 0;
+        this._simulatedAxisY   = 0;
+        this._hasSimulatedAxis = false;
+        this._hasMouseTarget   = false;
+        this._setControlInteract(false);
+      } else if (this._defaultControls && this._controlScheme !== 0) {
+        this._readControlScheme(CONTROL_SCHEMES[this._controlScheme]);
+      } else if (this._defaultControls) {
+        const kb = this.runtime.keyboard;
+        if (kb) {
+          this._axisX = 0;
+          this._axisY = 0;
+          if (kb.isKeyDown(37)) this._axisX -= 1; // Left arrow
+          if (kb.isKeyDown(39)) this._axisX += 1; // Right arrow
+          if (kb.isKeyDown(38)) this._axisY -= 1; // Up arrow
+          if (kb.isKeyDown(40)) this._axisY += 1; // Down arrow
+        }
+      }
+
+      // Auto hide: real pointer use hides the cursor; its own input shows it again.
+      if (this._pendingAutoHide) {
+        this._pendingAutoHide = false;
+        this._autoHide();
+      }
+      if (this._axisX !== 0 || this._axisY !== 0 || this._hasSimulatedAxis || this._controlInteractHeld) {
+        this._autoShow();
+      }
     }
   };
 }

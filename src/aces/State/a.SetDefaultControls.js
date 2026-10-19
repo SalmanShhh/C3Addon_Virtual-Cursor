@@ -1,7 +1,7 @@
 export const config = {
   listName: "Set default controls",
   displayText: "{my}: Set default controls {0}",
-  description: "Enable or disable the built-in arrow key controls. When disabled, use the Simulate Control action to drive movement from the event sheet.",
+  description: "Enable or disable the built-in controls (arrow keys unless the Controls property or Set controls chose otherwise). When disabled, use the Simulate Control action to drive movement from the event sheet.",
   params: [
     {
       id: "state",

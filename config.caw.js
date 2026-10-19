@@ -125,8 +125,8 @@ export const properties = [
   {
     type: PROPERTY_TYPE.CHECK,
     id:   "defaultControls",
-    name: "Default Controls",
-    desc: "If enabled, arrow keys control movement. Otherwise, use the Simulate Control actions to drive movement from the event sheet.",
+    name: "Use Controls",
+    desc: "If enabled, the built-in controls chosen in Controls move the cursor (arrow keys by default). Otherwise, use the Simulate Control actions to drive movement from the event sheet.",
     options: { initialValue: true },
   },
   {
@@ -163,5 +163,30 @@ export const properties = [
     name: "Enabled",
     desc: "Whether the behavior is initially enabled or disabled.",
     options: { initialValue: true },
+  },
+  // ── Added in 1.3 — appended so existing projects keep their property indices ──
+  {
+    type: PROPERTY_TYPE.COMBO,
+    id:   "controlScheme",
+    name: "Controls",
+    desc: "Which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves exactly like earlier versions. Every other option also binds Enter/Space (keyboard) and A (gamepad) to the \"interact\" input. Gamepad uses the left stick and the Gamepad object's dead zone.",
+    options: {
+      initialValue: "arrows",
+      items: [
+        { arrows:         "Arrow keys (classic)" },
+        { gamepad:        "Gamepad" },
+        { arrows_gamepad: "Arrow keys + Gamepad" },
+        { wasd:           "WASD" },
+        { wasd_gamepad:   "WASD + Gamepad" },
+        { all:            "Arrow keys + WASD + Gamepad" },
+      ],
+    },
+  },
+  {
+    type: PROPERTY_TYPE.CHECK,
+    id:   "autoHideOnPointer",
+    name: "Auto Hide On Pointer",
+    desc: "Hide the cursor when the player moves the real mouse or touches the screen, and show it again on the next cursor input. While hidden, UI addons such as ButtonKit ignore it.",
+    options: { initialValue: false },
   },
 ];
