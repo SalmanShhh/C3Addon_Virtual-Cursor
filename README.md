@@ -11,6 +11,7 @@
 - **Added:** - Controls property (and Set controls action): Arrow keys (classic), Gamepad, Arrow keys + Gamepad, WASD, WASD + Gamepad, or all of them. Gamepad uses the left stick with the Gamepad object dead zone. Every option except the classic one also binds Enter/Space and gamepad A to the "interact" input.
 - **Added:** - Auto Hide On Pointer property (off by default): hides the cursor when the real mouse or touch is used and shows it again on cursor input.
 - **Added:** - The shared cursor registry now also offers getLayer, isUserEnabled and snapTo, so UIForge and ButtonKit can work with the cursor automatically.
+- **Added:** - With a non-classic Controls option, an Enter/Space tap shorter than one frame now still triggers interact.
 - **Changed:** - Default Controls is now labelled Use Controls. It is the same property with the same meaning; existing projects keep arrow-key controls exactly as before.
 - **Fixed:** - Comments referred to a Set Axis action that does not exist.
 
@@ -178,6 +179,7 @@ npm run dev
 - **Added:** - Controls property (and Set controls action): Arrow keys (classic), Gamepad, Arrow keys + Gamepad, WASD, WASD + Gamepad, or all of them. Gamepad uses the left stick with the Gamepad object dead zone. Every option except the classic one also binds Enter/Space and gamepad A to the "interact" input.
 - **Added:** - Auto Hide On Pointer property (off by default): hides the cursor when the real mouse or touch is used and shows it again on cursor input.
 - **Added:** - The shared cursor registry now also offers getLayer, isUserEnabled and snapTo, so UIForge and ButtonKit can work with the cursor automatically.
+- **Added:** - With a non-classic Controls option, an Enter/Space tap shorter than one frame now still triggers interact.
 - **Changed:** - Default Controls is now labelled Use Controls. It is the same property with the same meaning; existing projects keep arrow-key controls exactly as before.
 - **Fixed:** - Comments referred to a Set Axis action that does not exist.
 

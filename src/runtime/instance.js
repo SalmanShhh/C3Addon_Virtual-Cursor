@@ -77,6 +77,18 @@ export default function (parentClass) {
       };
       this._onGamepadDisconnected = () => { this._gamepadPad = null; };
       this._controlInteractHeld  = false; // interact held through the built-in controls
+      // Enter/Space keydown events, so a tap shorter than one frame still interacts. Only
+      // listened to once a non-classic Controls option with keys is in use.
+      this._pendingKeyInteract   = false;
+      this._listeningForKeys     = false;
+      this._onRuntimeKeyDown     = (e) => {
+        if (e?.repeat) return;
+        const code  = e?.code;
+        const which = e?.which ?? e?.keyCode;
+        if (code === "Enter" || code === "NumpadEnter" || code === "Space" || which === 13 || which === 32) {
+          this._pendingKeyInteract = true;
+        }
+      };
 
       // ── Auto hide on pointer ─────────────────────────────────────────────
       // _autoHidden is true only while THIS behaviour hid the instance, so a cursor the
@@ -446,8 +458,24 @@ export default function (parentClass) {
       this._axisX = Math.max(-1, Math.min(1, ax));
       this._axisY = Math.max(-1, Math.min(1, ay));
 
-      const keyInteract = !!(kb && (scheme.arrows || scheme.wasd) && (kb.isKeyDown(13) || kb.isKeyDown(32))); // Enter / Space
+      let keyInteract = false;
+      if (kb && (scheme.arrows || scheme.wasd)) {
+        this._listenForKeys(true);
+        // Enter / Space held, or tapped since the last tick: held for this tick and released
+        // on the next, so UI addons see the press and the release on separate ticks.
+        keyInteract = kb.isKeyDown(13) || kb.isKeyDown(32) || this._pendingKeyInteract;
+      }
+      this._pendingKeyInteract = false;
       this._setControlInteract(padInteract || keyInteract);
+    }
+
+    _listenForKeys(listen) {
+      if (listen === this._listeningForKeys) return;
+      const runtime = this.runtime;
+      const method  = listen ? "addEventListener" : "removeEventListener";
+      if (!runtime || typeof runtime[method] !== "function") return;
+      runtime[method]("keydown", this._onRuntimeKeyDown);
+      this._listeningForKeys = listen;
     }
 
     // Presses / releases "interact" exactly like the Press / Release Interact actions,
@@ -1446,6 +1474,7 @@ export default function (parentClass) {
       getCursorRegistry().delete(this._pointerContract);
       this._unbindGamepad();
       this._listenToPointers(false);
+      this._listenForKeys(false);
       super._release();
     }
 

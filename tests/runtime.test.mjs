@@ -173,6 +173,23 @@ test("WASD scheme: WASD moves, Enter/Space interact", () => {
   assert(env.contract().isInteracting(), "Space interacts");
 });
 
+test("a sub-frame Enter tap interacts for one tick (keydown event)", () => {
+  const env = world({ controls: 2 });
+  env.input(); // starts listening
+  for (const cb of env.listeners.keydown ?? []) cb({ type: "keydown", code: "Enter", repeat: false });
+  env.input();
+  assert(env.contract().isInteracting(), "held for the tick after the tap");
+  env.input();
+  assert(!env.contract().isInteracting(), "released on the next tick");
+  assert(env.triggered.filter((t) => t === "OnInteractReleased").length === 1, "one release");
+});
+
+test("classic scheme never listens for keydown", () => {
+  const env = world({ legacy: true });
+  env.input();
+  assert(!env.listeners.keydown?.length, "no keydown listener");
+});
+
 test("All scheme combines and clamps", () => {
   const env = world({ controls: 5 });
   env.input();
@@ -262,7 +279,7 @@ test("listeners are removed on release", () => {
   const env = world({ controls: 1, autoHide: true });
   env.input();
   env.inst._release();
-  assert(!env.listeners.pointermove?.length && !env.gamepadListeners.gamepadinputupdate?.length, "clean");
+  assert(!env.listeners.pointermove?.length && !env.gamepadListeners.gamepadinputupdate?.length && !env.listeners.keydown?.length, "clean");
 });
 
 // ── Runner ─────────────────────────────────────────────────────────────────────────
