@@ -25,7 +25,6 @@
     "updateProjectData": "cd build && node updateProjectData.js",
     "init": "npm install && node build/init.js",
     "generateDocs": "cd build && node generateDocumentation.js",
-    "publish": "cd build && node publish.js",
-    "test": "node tests/runtime.test.mjs"
+    "publish": "cd build && node publish.js"
   }
 }

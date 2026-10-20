@@ -8,12 +8,10 @@
 <sub> [See all releases](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/releases) </sub> <br>
 
 #### What's New in 1.3.0.0
-- **Added:** - Controls property (and Set controls action): Arrow keys (classic), Gamepad, Arrow keys + Gamepad, WASD, WASD + Gamepad, or all of them. Gamepad uses the left stick with the Gamepad object dead zone. Every option except the classic one also binds Enter/Space and gamepad A to the "interact" input.
-- **Added:** - Auto Hide On Pointer property (off by default): hides the cursor when the real mouse or touch is used and shows it again on cursor input.
-- **Added:** - The shared cursor registry now also offers getLayer, isUserEnabled and snapTo, so UIForge and ButtonKit can work with the cursor automatically.
-- **Added:** - With a non-classic Controls option, an Enter/Space tap shorter than one frame now still triggers interact.
-- **Changed:** - Default Controls is now labelled Use Controls. It is the same property with the same meaning; existing projects keep arrow-key controls exactly as before.
-- **Fixed:** - Comments referred to a Set Axis action that does not exist.
+- **Added:** Controls property and Set controls action: Arrow keys (classic), Gamepad, Arrow keys + Gamepad, WASD, WASD + Gamepad, or all of them. Gamepad uses the left stick and the Gamepad object's dead zone. Every option except the classic one also binds Enter/Space and gamepad A to the "interact" input, and catches taps shorter than one frame.
+- **Added:** Auto Hide On Pointer property (off by default): hides the cursor when the player uses the real mouse or touches the screen, and shows it again on the next cursor input.
+- **Added:** Works with UIForge 1.2+ and ButtonKit 1.1+ automatically: while a cursor is switched on, UIForge leaves the stick, arrows and confirm to it and snaps it onto the focused button on D-pad/Tab moves; cursors on another layer click the right button.
+- **Changed:** Default Controls is now labelled Use Controls. It is the same property with the same meaning, and existing projects keep exactly the same arrow-key controls (Controls defaults to Arrow keys (classic)).
 
 <sub>[View full changelog](#changelog)</sub>
 
@@ -176,12 +174,10 @@ npm run dev
 ## Changelog
 
 **1.3.0.0**
-- **Added:** - Controls property (and Set controls action): Arrow keys (classic), Gamepad, Arrow keys + Gamepad, WASD, WASD + Gamepad, or all of them. Gamepad uses the left stick with the Gamepad object dead zone. Every option except the classic one also binds Enter/Space and gamepad A to the "interact" input.
-- **Added:** - Auto Hide On Pointer property (off by default): hides the cursor when the real mouse or touch is used and shows it again on cursor input.
-- **Added:** - The shared cursor registry now also offers getLayer, isUserEnabled and snapTo, so UIForge and ButtonKit can work with the cursor automatically.
-- **Added:** - With a non-classic Controls option, an Enter/Space tap shorter than one frame now still triggers interact.
-- **Changed:** - Default Controls is now labelled Use Controls. It is the same property with the same meaning; existing projects keep arrow-key controls exactly as before.
-- **Fixed:** - Comments referred to a Set Axis action that does not exist.
+- **Added:** Controls property and Set controls action: Arrow keys (classic), Gamepad, Arrow keys + Gamepad, WASD, WASD + Gamepad, or all of them. Gamepad uses the left stick and the Gamepad object's dead zone. Every option except the classic one also binds Enter/Space and gamepad A to the "interact" input, and catches taps shorter than one frame.
+- **Added:** Auto Hide On Pointer property (off by default): hides the cursor when the player uses the real mouse or touches the screen, and shows it again on the next cursor input.
+- **Added:** Works with UIForge 1.2+ and ButtonKit 1.1+ automatically: while a cursor is switched on, UIForge leaves the stick, arrows and confirm to it and snaps it onto the focused button on D-pad/Tab moves; cursors on another layer click the right button.
+- **Changed:** Default Controls is now labelled Use Controls. It is the same property with the same meaning, and existing projects keep exactly the same arrow-key controls (Controls defaults to Arrow keys (classic)).
 
 **1.2.2.0**
 - **Added:** - Set Position Control action + Has Position Control condition, so a Tween, UI transition or another addon can borrow the object's position and hand it back. Debugger gains an Owns Position row.
