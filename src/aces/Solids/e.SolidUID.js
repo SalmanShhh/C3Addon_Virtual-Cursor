@@ -1,6 +1,6 @@
 export const config = {
   returnType: "number",
-  description: "Returns the UID of the last solid hit this tick, or -1.",
+  description: "The unique ID of the solid blocking the cursor, or -1.",
   params: [],
 };
 

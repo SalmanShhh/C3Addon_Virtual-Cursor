@@ -1,7 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Set controls.
 export const config = {
-  listName: "Set default controls",
+  isDeprecated: true,
+  listName: "Set default controls (deprecated)",
   displayText: "{my}: Set default controls {0}",
-  description: "Enable or disable the built-in controls (arrow keys unless the Controls property or Set controls chose otherwise). When disabled, use the Simulate Control action to drive movement from the event sheet.",
+  description: "Use Set controls instead.",
   params: [
     {
       id: "state",
@@ -16,5 +18,5 @@ export const config = {
 export const expose = true;
 
 export default function (state) {
-  this._defaultControls = state;
+  this._setDefaultControls(state);
 }

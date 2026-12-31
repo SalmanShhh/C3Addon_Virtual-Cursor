@@ -1,7 +1,7 @@
 export const config = {
-  listName: "Set Velocity",
+  listName: "Set velocity",
   displayText: "{my}: Set velocity to ({0}, {1})",
-  description: "Directly sets the cursor velocity in pixels per second.",
+  description: "Push the cursor at a speed, in pixels per second on each axis.",
   params: [
     {
       id: "velX",

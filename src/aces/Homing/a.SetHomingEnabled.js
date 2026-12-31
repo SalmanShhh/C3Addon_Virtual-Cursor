@@ -1,7 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Set snapping.
 export const config = {
-  listName: "Set Homing Enabled",
+  isDeprecated: true,
+  listName: "Set Homing Enabled (deprecated)",
   displayText: "{my}: Set homing {0}",
-  description: "Enables or disables the homing magnet system.",
+  description: "Use Set snapping instead.",
   params: [
     {
       id: "enabled",

@@ -1,8 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Set snapping.
 export const config = {
-  listName: "Set Homing Mode",
+  isDeprecated: true,
+  listName: "Set Homing Mode (deprecated)",
   displayText: "{my}: Set homing mode to {0}",
-  description:
-    "Steer pulls the cursor gently toward the nearest target within the radius; Snap locks it directly on the target within the radius; Snap on collision locks on only while the cursor overlaps the target's collision shape.",
+  description: "Use Set snapping instead.",
   params: [
     {
       id: "mode",

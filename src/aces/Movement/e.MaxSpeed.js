@@ -1,6 +1,6 @@
 export const config = {
   returnType: "number",
-  description: "Returns the current maximum movement speed in pixels per second.",
+  description: "The maximum speed, in pixels per second.",
   params: [],
 };
 

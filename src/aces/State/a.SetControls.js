@@ -1,8 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by the new Set controls, which can also turn them off.
 export const config = {
-  listName: "Set controls",
+  isDeprecated: true,
+  listName: "Set controls (deprecated)",
   displayText: "{my}: Set controls to {0}",
-  description:
-    "Choose which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves like earlier versions; every other option also binds Enter/Space and gamepad A to the \"interact\" input.",
+  description: "Use the new Set controls instead. It can also turn them off.",
   params: [
     {
       id: "scheme",

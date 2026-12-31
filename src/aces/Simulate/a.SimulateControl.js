@@ -1,7 +1,8 @@
 export const config = {
-  listName: "Simulate Control",
-  displayText: "{my}: Simulate control {0}",
-  description: "Moves the cursor in a direction this tick only. Must be called every tick it should remain held.",
+  listName: "Simulate control",
+  displayText: "{my}: Simulate pressing {0}",
+  description: "Move the cursor in a direction. Use it every tick while your key or button is down.",
+  highlight: true,
   params: [
     {
       id: "direction",

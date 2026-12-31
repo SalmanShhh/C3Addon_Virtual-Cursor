@@ -1,19 +1,17 @@
 export const config = {
-  listName: "Set Hover Mode",
-  displayText: "{my}: Set hover mode to {0}",
-  description:
-    "Chooses how 'Is Hovering' detects hover: Point (cursor's origin point inside the target's collision shape) " +
-    "or Overlap (the cursor's own collision shape overlaps the target's).",
+  listName: "Set hover detection",
+  displayText: "{my}: Set hover detection to {0}",
+  description: "Set whether Is over object checks the cursor's origin or its whole collision shape.",
   params: [
     {
       id: "mode",
       name: "Mode",
-      desc: "Hover detection mode",
+      desc: "Origin works like a mouse pointer. Collision shape is more forgiving for a big cursor.",
       type: "combo",
       initialValue: "point",
       items: [
-        { point:   "Point" },
-        { overlap: "Overlap" },
+        { point:   "Origin" },
+        { overlap: "Collision shape" },
       ],
     },
   ],

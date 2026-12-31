@@ -1,9 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Simulate button.
 export const config = {
-  listName: "Simulate Interact",
+  isDeprecated: true,
+  listName: "Simulate Interact (deprecated)",
   displayText: "{my}: Simulate interact [{0}]",
-  description:
-    "Fires On Interact Pressed and On Interact Released for the given ID within the same frame. " +
-    "Does not set the held state. Use Press Interact + Release Interact separately when held state is needed.",
+  description: "Use Simulate button instead.",
   params: [
     {
       id: "interactId",

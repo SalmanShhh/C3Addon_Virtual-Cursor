@@ -1,7 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Set solid collisions.
 export const config = {
-  listName: "Set Solid Collision",
+  isDeprecated: true,
+  listName: "Set Solid Collision (deprecated)",
   displayText: "{my}: Set solid collision {0}",
-  description: "Enables or disables automatic solid collision for all Solid behavior instances.",
+  description: "Use Set solid collisions instead.",
   params: [
     {
       id: "enabled",

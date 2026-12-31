@@ -1,8 +1,7 @@
 export const config = {
-  listName: "Is In Homing Range",
-  displayText: "{my}: Is in homing range",
-  description:
-    "True when at least one homing target is within the homing radius.",
+  listName: "Is near snap target",
+  displayText: "{my} Is near a snap target",
+  description: "True while a snap target is close enough to pull or snap the cursor.",
   params: [],
 };
 

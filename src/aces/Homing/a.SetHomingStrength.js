@@ -1,7 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Set snapping.
 export const config = {
-  listName: "Set Homing Strength",
+  isDeprecated: true,
+  listName: "Set Homing Strength (deprecated)",
   displayText: "{my}: Set homing strength to {0}",
-  description: "Sets the pull strength used by Steer mode (0–1). Snap mode ignores this value.",
+  description: "Use Set snapping instead.",
   params: [
     {
       id: "strength",

@@ -1,7 +1,7 @@
 export const config = {
-  listName: "Is Moving",
-  displayText: "{my}: Is moving",
-  description: "True if the cursor has non-zero velocity.",
+  listName: "Is moving",
+  displayText: "{my} Is moving",
+  description: "True while the cursor is moving.",
   params: [],
 };
 

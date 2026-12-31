@@ -1,8 +1,7 @@
 export const config = {
-  listName: "Is Blocked",
-  displayText: "{my}: Was blocked by a solid this tick",
-  description:
-    "True if the cursor was pushed out of a solid object this tick.",
+  listName: "Is blocked by solid",
+  displayText: "{my} Is blocked by a solid",
+  description: "True while a solid is blocking the cursor.",
   params: [],
 };
 

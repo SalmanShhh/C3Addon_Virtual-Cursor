@@ -1,12 +1,13 @@
 export const config = {
-  listName: "Add Homing Target",
-  displayText: "{my}: Add {0} as homing target",
-  description: "Registers picked instances as homing targets the cursor steers toward.",
+  listName: "Add snap target",
+  displayText: "{my}: Add {0} as snap target",
+  description: "Let the cursor snap to these objects (magnet, homing). Turn snapping on with the Snapping property or Set snapping.",
+  highlight: true,
   params: [
     {
       id: "object",
       name: "Object",
-      desc: "Object instances to add as homing targets",
+      desc: "The objects to snap to. All picked ones are added.",
       type: "object",
     },
   ],

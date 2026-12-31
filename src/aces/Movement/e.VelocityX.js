@@ -1,6 +1,6 @@
 export const config = {
   returnType: "number",
-  description: "Returns the current horizontal velocity in pixels per second.",
+  description: "The horizontal speed, in pixels per second. Negative is left.",
   params: [],
 };
 

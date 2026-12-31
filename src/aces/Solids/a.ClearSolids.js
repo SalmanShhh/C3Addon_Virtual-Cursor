@@ -1,7 +1,7 @@
 export const config = {
-  listName: "Clear Solids",
-  displayText: "{my}: Clear all solids",
-  description: "Removes all explicit solids from the solids list.",
+  listName: "Remove all solids",
+  displayText: "{my}: Remove all added solids",
+  description: "Let the cursor pass through every object added with Add solid.",
   params: [],
 };
 

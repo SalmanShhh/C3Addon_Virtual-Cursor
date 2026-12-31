@@ -1,15 +1,14 @@
 export const config = {
-  listName: "On Interact Pressed",
-  displayText: "{my}: On interact {0} pressed",
-  description:
-    "Fires when Press Interact is called for the given ID. " +
-    "Leave ID empty to fire for any interact press.",
+  listName: "On button pressed",
+  displayText: "{my} On button {0} pressed",
+  description: "Triggered when the cursor's button is pressed. Leave the name empty for any button.",
+  highlight: true,
   isTrigger: true,
   params: [
     {
       id: "interactId",
-      name: "ID",
-      desc: "Interact input identifier to filter on, or leave empty to match any",
+      name: "Button",
+      desc: "Name of the button. The built-in controls use \"interact\". Empty = any button.",
       type: "string",
       autocompleteId: "salmanshh_virtual_cursor_interact_ids",
       initialValue: '""',

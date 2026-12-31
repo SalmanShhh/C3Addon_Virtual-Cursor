@@ -1,8 +1,7 @@
 export const config = {
-  listName: "On Solid Hit",
-  displayText: "{my}: On Solid Hit",
-  description:
-    "Fires when the cursor collides with a solid object and is pushed out.",
+  listName: "On hit solid",
+  displayText: "{my} On hit solid",
+  description: "Triggered when the cursor hits a solid.",
   isTrigger: true,
   params: [],
 };

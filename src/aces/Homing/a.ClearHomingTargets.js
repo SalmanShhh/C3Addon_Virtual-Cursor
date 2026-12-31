@@ -1,7 +1,7 @@
 export const config = {
-  listName: "Clear Homing Targets",
-  displayText: "{my}: Clear all homing targets",
-  description: "Removes all homing targets and resets the in-range state.",
+  listName: "Remove all snap targets",
+  displayText: "{my}: Remove all snap targets",
+  description: "Stop the cursor from snapping to every object added so far.",
   params: [],
 };
 

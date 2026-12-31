@@ -1,14 +1,12 @@
 export const config = {
-  listName: "Is Interact Held",
-  displayText: "{my}: Interact {0} is held",
-  description:
-    "True while the named interact input is pressed and not yet released. " +
-    "Leave ID empty to check if any interact input is currently held.",
+  listName: "Is button down",
+  displayText: "{my} Button {0} is down",
+  description: "True while the cursor's button is held down. Leave the name empty for any button.",
   params: [
     {
       id: "interactId",
-      name: "ID",
-      desc: "Interact input identifier, or empty string to check if any interact is held",
+      name: "Button",
+      desc: "Name of the button. The built-in controls use \"interact\". Empty = any button.",
       type: "string",
       autocompleteId: "salmanshh_virtual_cursor_interact_ids",
       initialValue: '"interact"',

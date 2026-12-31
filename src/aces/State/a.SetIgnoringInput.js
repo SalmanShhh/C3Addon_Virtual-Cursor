@@ -1,15 +1,12 @@
 export const config = {
-  listName: "Set Ignoring Input",
+  listName: "Set ignoring input",
   displayText: "{my}: Set ignoring input {0}",
-  description:
-    "When enabled, all movement input is ignored — arrow keys are not read and every Simulate action " +
-    "(Simulate Control / Axis / Mouse / Direct Mouse Position / Interact) does nothing. The cursor coasts to a " +
-    "stop while still ticking; direct drives like Set Position and Set Velocity still work. Use it to freeze input for cutscenes or menus.",
+  description: "Ignore the player's input, for example in a cutscene. The cursor slows down and stops.",
   params: [
     {
       id: "state",
       name: "State",
-      desc: "Enable to ignore (freeze) input, disable to resume",
+      desc: "Enabled ignores input. Disabled listens to it again.",
       type: "combo",
       initialValue: "enabled",
       items: [{ enabled: "Enabled" }, { disabled: "Disabled" }],

@@ -5,33 +5,34 @@
     "behaviors": {
       "salmanshh_virtual_cursor": {
         "name": "Virtual Cursor",
-        "description": "Turns any world object into a controllable cursor with event-driven movement, Homing/Snapping magnet, solids, and interact input, that supports All Inputs e.g gamepad, touch, mouse, and keyboard.",
+        "description": "Turns any object into a cursor the player moves with a gamepad, keyboard, mouse or touch. Snaps to objects, stops at solids, stays in bounds and presses buttons.",
         "help-url": "https://www.construct.net",
         "aceCategories": {
-          "Homing": "Homing",
+          "Bounds": "Bounds",
+          "Homing": "Snapping",
           "Hover": "Hover",
-          "Input": "Input",
+          "Input": "Button",
           "Movement": "Movement",
-          "Simulate": "Simulate Controls",
+          "Simulate": "Simulate controls",
           "Solids": "Solids",
-          "State": "State"
+          "State": "General"
         },
         "properties": {
           "maxSpeed": {
             "name": "Max Speed",
-            "desc": "Maximum cursor movement speed in pixels per second."
+            "desc": "The fastest the cursor can move, in pixels per second."
           },
           "acceleration": {
             "name": "Acceleration",
-            "desc": "Rate of acceleration toward max speed, in pixels per second squared."
+            "desc": "How quickly the cursor speeds up, in pixels per second per second."
           },
           "deceleration": {
             "name": "Deceleration",
-            "desc": "Rate of deceleration when axis input is zero, in pixels per second squared."
+            "desc": "How quickly the cursor slows down when the player lets go, in pixels per second per second."
           },
           "directionMode": {
             "name": "Directions",
-            "desc": "Limits the axes the cursor can move along. Up & Down disables horizontal movement; Left & Right disables vertical movement; 4 Directions snaps to the dominant axis; 8 Directions allows full free movement.",
+            "desc": "The directions the cursor can move in. 8 Directions also moves freely with an analog stick.",
             "items": {
               "up_down": "Up & Down",
               "left_right": "Left & Right",
@@ -40,40 +41,40 @@
             }
           },
           "allowSliding": {
-            "name": "Allow Sliding",
-            "desc": "When enabled, the cursor slides along solid obstacles rather than stopping on contact. When disabled, all velocity is zeroed on any solid hit."
+            "name": "Slide Along Solids",
+            "desc": "Slide along solids instead of stopping when touching them."
           },
           "defaultControls": {
             "name": "Use Controls",
-            "desc": "If enabled, the built-in controls chosen in Controls move the cursor (arrow keys by default). Otherwise, use the Simulate Control actions to drive movement from the event sheet."
+            "desc": "Let the player move the cursor with the keys or gamepad chosen in Controls. Turn off to move it only with events."
           },
           "hoverMode": {
             "name": "Hover Detection",
-            "desc": "How 'Is Hovering' decides the cursor is over an object. Point: the cursor's origin point must be inside the target's collision shape (mouse-like). Overlap: the cursor's own collision shape must overlap the target's.",
+            "desc": "What counts as being over an object, for Is over object. Origin: only the cursor's origin, like a mouse pointer. Collision shape: any part of the cursor.",
             "items": {
-              "point": "Point",
-              "overlap": "Overlap"
+              "point": "Origin",
+              "overlap": "Collision shape"
             }
           },
           "bounce": {
             "name": "Bounce",
-            "desc": "Which surfaces the cursor reflects off (a lossless bounce, like the Bullet behavior) instead of stopping or sliding. Best with momentum (Set Velocity); held axis input into a wall overrides it.",
+            "desc": "What the cursor bounces off, like the Bullet behavior. Give it a push with Set velocity to see it bounce.",
             "items": {
-              "none": "None",
-              "solids": "Solids Only",
-              "constraints": "Constraints Only",
-              "both": "Solids and Constraints"
+              "none": "Nothing",
+              "solids": "Solids",
+              "constraints": "Edges",
+              "both": "Solids and edges"
             }
           },
           "enabled": {
             "name": "Enabled",
-            "desc": "Whether the behavior is initially enabled or disabled."
+            "desc": "Whether the cursor is on at the start."
           },
           "controlScheme": {
             "name": "Controls",
-            "desc": "Which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves exactly like earlier versions. Every other option also binds Enter/Space (keyboard) and A (gamepad) to the \"interact\" input. Gamepad uses the left stick and the Gamepad object's dead zone.",
+            "desc": "The keys or gamepad that move the cursor. Every choice except Arrow keys (move only) also presses the cursor's button with Enter, Space or gamepad A. Needs the Keyboard or Gamepad object in the project.",
             "items": {
-              "arrows": "Arrow keys (classic)",
+              "arrows": "Arrow keys (move only)",
               "gamepad": "Gamepad",
               "arrows_gamepad": "Arrow keys + Gamepad",
               "wasd": "WASD",
@@ -82,409 +83,159 @@
             }
           },
           "autoHideOnPointer": {
-            "name": "Auto Hide On Pointer",
-            "desc": "Hide the cursor when the player moves the real mouse or touches the screen, and show it again on the next cursor input. While hidden, UI addons such as ButtonKit ignore it."
+            "name": "Hide When Using Mouse",
+            "desc": "Hide the cursor when the player moves the mouse or touches the screen, and show it again when they move the cursor."
+          },
+          "boundToLayout": {
+            "name": "Bound To Layout",
+            "desc": "Keep the cursor inside the layout."
+          },
+          "snapping": {
+            "name": "Snapping",
+            "desc": "Snap to objects like a magnet. Pick the objects with the Add snap target action. Pull steers gently toward the nearest one, Snap jumps onto it.",
+            "items": {
+              "off": "Off",
+              "pull": "Pull when near",
+              "snap": "Snap when near",
+              "overlap": "Snap when touching"
+            }
+          },
+          "snapDistance": {
+            "name": "Snap Distance",
+            "desc": "How near the cursor must be to a snap target, in pixels. Not used by Snap when touching."
+          },
+          "snapStrength": {
+            "name": "Snap Strength",
+            "desc": "How strong the pull is, from 0 to 1."
           }
         },
         "actions": {
-          "AddHomingTarget": {
-            "list-name": "Add Homing Target",
-            "display-text": "{my}: Add {0} as homing target",
-            "description": "Registers picked instances as homing targets the cursor steers toward.",
-            "params": {
-              "object": {
-                "name": "Object",
-                "desc": "Object instances to add as homing targets"
-              }
-            }
-          },
-          "ClearHomingTargets": {
-            "list-name": "Clear Homing Targets",
-            "display-text": "{my}: Clear all homing targets",
-            "description": "Removes all homing targets and resets the in-range state.",
-            "params": {}
-          },
-          "RemoveHomingTarget": {
-            "list-name": "Remove Homing Target",
-            "display-text": "{my}: Remove {0} as homing target",
-            "description": "Removes picked instances of an object from the homing targets list.",
-            "params": {
-              "object": {
-                "name": "Object",
-                "desc": "Object instances to remove from homing targets"
-              }
-            }
-          },
-          "SetHomingEnabled": {
-            "list-name": "Set Homing Enabled",
-            "display-text": "{my}: Set homing {0}",
-            "description": "Enables or disables the homing magnet system.",
-            "params": {
-              "enabled": {
-                "name": "Enabled",
-                "desc": "Whether homing is active"
-              }
-            }
-          },
-          "SetHomingMode": {
-            "list-name": "Set Homing Mode",
-            "display-text": "{my}: Set homing mode to {0}",
-            "description": "Steer pulls the cursor gently toward the nearest target within the radius; Snap locks it directly on the target within the radius; Snap on collision locks on only while the cursor overlaps the target's collision shape.",
-            "params": {
-              "mode": {
-                "name": "Mode",
-                "desc": "Steer = gentle pull, Snap = instant lock-on by radius, Snap on collision = lock-on by collision overlap",
-                "items": {
-                  "steer": "Steer (pull)",
-                  "snap": "Snap (lock)",
-                  "snapcollision": "Snap on collision"
-                }
-              }
-            }
-          },
-          "SetHomingRadius": {
-            "list-name": "Set Homing Radius",
-            "display-text": "{my}: Set homing radius to {0}",
-            "description": "Sets the homing detection radius in pixels.",
-            "params": {
-              "radius": {
-                "name": "Radius",
-                "desc": "Homing detection radius in pixels"
-              }
-            }
-          },
-          "SetHomingStrength": {
-            "list-name": "Set Homing Strength",
-            "display-text": "{my}: Set homing strength to {0}",
-            "description": "Sets the pull strength used by Steer mode (0–1). Snap mode ignores this value.",
-            "params": {
-              "strength": {
-                "name": "Strength",
-                "desc": "Homing pull strength (0 to 1)"
-              }
-            }
-          },
-          "SetHoverMode": {
-            "list-name": "Set Hover Mode",
-            "display-text": "{my}: Set hover mode to {0}",
-            "description": "Chooses how 'Is Hovering' detects hover: Point (cursor's origin point inside the target's collision shape) or Overlap (the cursor's own collision shape overlaps the target's).",
-            "params": {
-              "mode": {
-                "name": "Mode",
-                "desc": "Hover detection mode",
-                "items": {
-                  "point": "Point",
-                  "overlap": "Overlap"
-                }
-              }
-            }
-          },
-          "PressInteract": {
-            "list-name": "Press Interact",
-            "display-text": "{my}: Press interact {0}",
-            "description": "Marks the named interact input as held and fires On Interact Pressed. Use a consistent ID string (e.g. \"interact\", \"fire\", \"jump\") to distinguish between multiple buttons.",
-            "params": {
-              "interactId": {
-                "name": "ID",
-                "desc": "Interact input identifier (e.g. \"interact\", \"fire\", \"jump\")"
-              }
-            }
-          },
-          "ReleaseInteract": {
-            "list-name": "Release Interact",
-            "display-text": "{my}: Release interact {0}",
-            "description": "Clears the named interact input held state and fires On Interact Released. The ID must match the one used in Press Interact.",
-            "params": {
-              "interactId": {
-                "name": "ID",
-                "desc": "Interact input identifier — must match the ID used in Press Interact"
-              }
-            }
-          },
-          "SetAcceleration": {
-            "list-name": "Set Acceleration",
-            "display-text": "{my}: Set acceleration to {0}",
-            "description": "Sets how fast the cursor speeds up when input is held, in px/s².",
-            "params": {
-              "rate": {
-                "name": "Acceleration",
-                "desc": "Acceleration rate (pixels/sec²)"
-              }
-            }
-          },
-          "SetDeceleration": {
-            "list-name": "Set Deceleration",
-            "display-text": "{my}: Set deceleration to {0}",
-            "description": "Sets how fast the cursor slows down when no input is held, in px/s².",
-            "params": {
-              "rate": {
-                "name": "Deceleration",
-                "desc": "Deceleration rate (pixels/sec²)"
-              }
-            }
-          },
-          "SetMaxSpeed": {
-            "list-name": "Set Max Speed",
-            "display-text": "{my}: Set max speed to {0}",
-            "description": "Sets the maximum movement speed in pixels per second.",
-            "params": {
-              "speed": {
-                "name": "Max Speed",
-                "desc": "Maximum movement speed (pixels/sec)"
-              }
-            }
-          },
-          "SetPosition": {
-            "list-name": "Set Position",
-            "display-text": "{my}: Set position to ({0}, {1})",
-            "description": "Deprecated — use 'Simulate Direct Mouse Position' instead. Instantly teleports the cursor to the given position (and updates velocity when called every tick). Kept so existing projects keep working.",
-            "params": {
-              "x": {
-                "name": "X",
-                "desc": "Target X position"
-              },
-              "y": {
-                "name": "Y",
-                "desc": "Target Y position"
-              }
-            }
-          },
-          "SetVelocity": {
-            "list-name": "Set Velocity",
-            "display-text": "{my}: Set velocity to ({0}, {1})",
-            "description": "Directly sets the cursor velocity in pixels per second.",
-            "params": {
-              "velX": {
-                "name": "Velocity X",
-                "desc": "Horizontal velocity (pixels/sec)"
-              },
-              "velY": {
-                "name": "Velocity Y",
-                "desc": "Vertical velocity (pixels/sec)"
-              }
-            }
-          },
-          "MoveToward": {
-            "list-name": "Simulate Direct Mouse Position",
-            "display-text": "{my}: Simulate direct mouse position ({0}, {1})",
-            "description": "Instantly places the cursor at the given position, like a real mouse pointer. When called every tick (e.g. to follow the mouse or a touch point), it also updates the velocity so VelocityX/Y, Speed, MovingAngle and Is Moving reflect the movement.",
-            "params": {
-              "targetX": {
-                "name": "X",
-                "desc": "X position to place the cursor at"
-              },
-              "targetY": {
-                "name": "Y",
-                "desc": "Y position to place the cursor at"
-              }
-            }
-          },
-          "SimulateAxis": {
-            "list-name": "Simulate Axis",
-            "display-text": "{my}: Simulate axis ({0}, {1})",
-            "description": "Intended for analog sticks and virtual joysticks.",
-            "params": {
-              "x": {
-                "name": "Axis X",
-                "desc": "Horizontal axis value. Typical range -1 to 1; values outside are normalised down to unit length."
-              },
-              "y": {
-                "name": "Axis Y",
-                "desc": "Vertical axis value. Typical range -1 to 1; values outside are normalised down to unit length."
-              }
-            }
-          },
-          "SimulateControl": {
-            "list-name": "Simulate Control",
-            "display-text": "{my}: Simulate control {0}",
-            "description": "Moves the cursor in a direction this tick only. Must be called every tick it should remain held.",
-            "params": {
-              "direction": {
-                "name": "Direction",
-                "desc": "Direction to simulate",
-                "items": {
-                  "up": "Up",
-                  "down": "Down",
-                  "left": "Left",
-                  "right": "Right"
-                }
-              }
-            }
-          },
-          "SimulateInteract": {
-            "list-name": "Simulate Interact",
-            "display-text": "{my}: Simulate interact [{0}]",
-            "description": "Fires On Interact Pressed and On Interact Released for the given ID within the same frame. Does not set the held state. Use Press Interact + Release Interact separately when held state is needed.",
-            "params": {
-              "interactId": {
-                "name": "ID",
-                "desc": "Interact input identifier"
-              }
-            }
-          },
-          "SimulateMouse": {
-            "list-name": "Simulate mouse",
-            "display-text": "{my}: Simulate mouse at ({0}, {1}) smoothing {2}",
-            "description": "Smoothly moves the cursor toward a target position each tick. Unlike Simulate Direct Mouse Position, uses exponential velocity smoothing for a natural ease-in and ease-out with no sudden stops. Call every tick.",
-            "params": {
-              "targetX": {
-                "name": "Target X",
-                "desc": "X coordinate to follow"
-              },
-              "targetY": {
-                "name": "Target Y",
-                "desc": "Y coordinate to follow"
-              },
-              "smoothing": {
-                "name": "Smoothing",
-                "desc": "Follow responsiveness from 0 (frozen) to 1 (instant). Values around 0.1–0.3 feel like a smooth mouse cursor."
-              }
-            }
-          },
-          "AddSolid": {
-            "list-name": "Add Solid",
-            "display-text": "{my}: Add {0} as solid",
-            "description": "Registers picked instances as solids the cursor is pushed out of.",
-            "params": {
-              "object": {
-                "name": "Object",
-                "desc": "Object instances to add as solids"
-              }
-            }
-          },
-          "ClearSolids": {
-            "list-name": "Clear Solids",
-            "display-text": "{my}: Clear all solids",
-            "description": "Removes all explicit solids from the solids list.",
-            "params": {}
-          },
-          "RemoveSolid": {
-            "list-name": "Remove Solid",
-            "display-text": "{my}: Remove {0} as solid",
-            "description": "Removes picked instances of an object from the solids list.",
-            "params": {
-              "object": {
-                "name": "Object",
-                "desc": "Object instances to remove from solids"
-              }
-            }
-          },
-          "SetAllowSliding": {
-            "list-name": "Set Allow Sliding",
-            "display-text": "{my}: Set allow sliding to {0}",
-            "description": "When enabled, only the velocity component perpendicular to the collision wall is zeroed — the cursor slides along the surface. When disabled, all velocity is zeroed on any solid hit.",
-            "params": {
-              "state": {
-                "name": "State",
-                "desc": "Enable or disable sliding along solid obstacles",
-                "items": {
-                  "enabled": "Enabled",
-                  "disabled": "Disabled"
-                }
-              }
-            }
-          },
-          "SetSolidCollision": {
-            "list-name": "Set Solid Collision",
-            "display-text": "{my}: Set solid collision {0}",
-            "description": "Enables or disables automatic solid collision for all Solid behavior instances.",
-            "params": {
-              "enabled": {
-                "name": "Enabled",
-                "desc": "Whether automatic solid collision is active"
-              }
-            }
-          },
           "ClearCircularConstraint": {
-            "list-name": "Clear Circular Constraint",
+            "list-name": "Clear Circular Constraint (deprecated)",
             "display-text": "{my}: Clear circular constraint",
-            "description": "Removes the circular constraint so the cursor moves freely again (the rectangular layout constraint, if any, still applies).",
+            "description": "Use Set bounds instead.",
             "params": {}
           },
           "ResetCircularRotation": {
-            "list-name": "Reset Circular Rotation",
-            "display-text": "{my}: Reset circular rotation counter",
-            "description": "Zeroes the accumulated rotation (ConstraintRotation / ConstraintRevolutions). Call it when a spin challenge starts, or between the stages of a combination lock.",
+            "list-name": "Reset circle turns",
+            "display-text": "{my}: Reset circle turns",
+            "description": "Set CircleTurns back to 0.",
             "params": {}
           },
-          "SetBounce": {
-            "list-name": "Set Bounce",
-            "display-text": "{my}: Set bounce {0}",
-            "description": "Chooses which surfaces the cursor reflects off (a lossless bounce, like the Bullet behavior) instead of stopping or sliding. Works on momentum (e.g. Set Velocity); held axis input into a wall overrides it.",
+          "SetBounds": {
+            "list-name": "Set bounds",
+            "display-text": "{my}: Set bounds to {0}",
+            "description": "Keep the cursor inside the layout, or let it go anywhere. Also removes a rectangle, object or circle set before.",
             "params": {
-              "mode": {
-                "name": "Mode",
-                "desc": "Which surfaces to bounce off",
+              "bounds": {
+                "name": "Bounds",
+                "desc": "Where the cursor can go.",
                 "items": {
-                  "none": "None",
-                  "solids": "Solids Only",
-                  "constraints": "Constraints Only",
-                  "both": "Solids and Constraints"
+                  "layout": "Layout",
+                  "none": "None"
                 }
+              }
+            }
+          },
+          "SetBoundsToObject": {
+            "list-name": "Set bounds to object",
+            "display-text": "{my}: Keep inside {0} with margin {1}",
+            "description": "Keep the cursor inside an object, such as a window or a map, also when it moves or changes size. Replaces the bounds set before.",
+            "params": {
+              "object": {
+                "name": "Object",
+                "desc": "The object to stay inside. Uses its bounding box. If several are picked, the first one counts."
+              },
+              "margin": {
+                "name": "Margin",
+                "desc": "Distance to keep from the object's edges, in pixels."
+              }
+            }
+          },
+          "SetBoundsToRectangle": {
+            "list-name": "Set bounds to rectangle",
+            "display-text": "{my}: Keep in rectangle ({0}, {1}) to ({2}, {3})",
+            "description": "Keep the cursor inside a rectangle. Replaces the bounds set before.",
+            "params": {
+              "left": {
+                "name": "Left",
+                "desc": "X position of the left edge."
+              },
+              "top": {
+                "name": "Top",
+                "desc": "Y position of the top edge."
+              },
+              "right": {
+                "name": "Right",
+                "desc": "X position of the right edge."
+              },
+              "bottom": {
+                "name": "Bottom",
+                "desc": "Y position of the bottom edge."
               }
             }
           },
           "SetCircularConstraint": {
-            "list-name": "Set Circular Constraint",
-            "display-text": "{my}: Constrain to circle at ({0}, {1}) radius {2} – {3}",
-            "description": "Confines the cursor to a ring band around a center point. Set Min = Max to lock it to a ring it can only spin around (dials, wheels); set Min = 0 to let it roam a disc and snap back at Max (slingshot pull, joystick). Call every tick with an object's X,Y to make the center follow it.",
+            "list-name": "Set bounds to circle",
+            "display-text": "{my}: Keep in circle at ({0}, {1}), radius {2} to {3}",
+            "description": "Keep the cursor in a circle. Same min and max radius: it can only go around, like a dial. Min 0: it can move anywhere inside, like a joystick.",
             "params": {
               "cx": {
                 "name": "Center X",
-                "desc": "X position of the circle's center, in pixels"
+                "desc": "X position of the center."
               },
               "cy": {
                 "name": "Center Y",
-                "desc": "Y position of the circle's center, in pixels"
+                "desc": "Y position of the center."
               },
               "minRadius": {
                 "name": "Min Radius",
-                "desc": "Inner radius in pixels. 0 = a full disc; equal to Max = a locked ring."
+                "desc": "The nearest the cursor can get to the center, in pixels. 0 = all the way."
               },
               "maxRadius": {
                 "name": "Max Radius",
-                "desc": "Outer radius in pixels — the cursor can never get further than this from the center."
+                "desc": "The furthest the cursor can get from the center, in pixels."
               }
             }
           },
           "SetCircularConstraintToObject": {
-            "list-name": "Set Circular Constraint to Object",
-            "display-text": "{my}: Constrain to circle around {0} radius {1} – {2}",
-            "description": "Confines the cursor to a ring band around the picked object, tracking its position automatically every tick. Set Min = Max to lock the cursor to a ring (dials, combination safes); set Min = 0 to let it roam a disc and snap back at Max (slingshots, joysticks). Read ConstraintObjectUID to pick the same object in events (e.g. rotate the dial, apply effects).",
+            "list-name": "Set bounds to circle around object",
+            "display-text": "{my}: Keep in circle around {0}, radius {1} to {2}",
+            "description": "Keep the cursor in a circle around an object, also when it moves. Same min and max radius for a dial, min 0 for a joystick or slingshot.",
             "params": {
               "object": {
                 "name": "Object",
-                "desc": "The object whose position becomes the circle's center. The first picked instance is used."
+                "desc": "The object in the center. If several are picked, the first one counts."
               },
               "minRadius": {
                 "name": "Min Radius",
-                "desc": "Inner radius in pixels. 0 = a full disc; equal to Max = a locked ring."
+                "desc": "The nearest the cursor can get to the center, in pixels. 0 = all the way."
               },
               "maxRadius": {
                 "name": "Max Radius",
-                "desc": "Outer radius in pixels — the cursor can never get further than this from the center."
+                "desc": "The furthest the cursor can get from the center, in pixels."
               }
             }
           },
           "SetCircularReturn": {
-            "list-name": "Set Circular Return",
-            "display-text": "{my}: Set circular return strength {0} home angle {1}",
-            "description": "Makes the cursor spring back to its rest position on the circular constraint when the player stops steering or dragging it. For a pull disc (Min radius 0) it snaps back to the center/origin (like an analog stick); for a ring or dial it returns to the given home angle (a self-centering steering wheel). Strength 0 disables it; higher is snappier. Requires an active circular constraint.",
+            "list-name": "Set circle spring back",
+            "display-text": "{my}: Set circle spring back strength {0}, angle {1}",
+            "description": "Make the cursor return to the center (or to an angle, on a dial) when the player lets go. Strength 0 turns it off.",
             "params": {
               "strength": {
                 "name": "Strength",
-                "desc": "How strongly/quickly the cursor returns to rest. 0 = off, ~0.3–0.6 typical, higher = snappier."
+                "desc": "How fast it returns. 0 = off, 0.5 = normal, higher = faster."
               },
               "homeAngle": {
-                "name": "Home Angle",
-                "desc": "Angle in degrees the cursor returns to on a ring/annulus (the 'straight' position). Ignored for a disc, which returns to the center."
+                "name": "Angle",
+                "desc": "The angle a dial returns to, in degrees. Not used when min radius is 0: the cursor returns to the center."
               }
             }
           },
           "SetConstraintBounds": {
-            "list-name": "Set Constraint Bounds",
+            "list-name": "Set Constraint Bounds (deprecated)",
             "display-text": "{my}: Set constraint bounds to ({0}, {1}) – ({2}, {3})",
-            "description": "Sets a custom constraint rectangle. Pass all zeros to reset to full layout bounds.",
+            "description": "Use Set bounds to rectangle instead.",
             "params": {
               "left": {
                 "name": "Left",
@@ -505,9 +256,9 @@
             }
           },
           "SetConstraintBoundsToObject": {
-            "list-name": "Set Constraint Bounds to Object",
+            "list-name": "Set Constraint Bounds to Object (deprecated)",
             "display-text": "{my}: Constrain to rect around {0} ±{1}w ±{2}h",
-            "description": "Confines the cursor to a rectangle centered on the picked object, tracking its position automatically every tick. Half Width and Half Height set how far the cursor can move from the object's center in each direction — e.g. 100, 75 creates a 200×150 rectangle. Read ConstraintBoundsObjectUID to pick the same object in events (e.g. apply effects to the correct panel).",
+            "description": "Use Set bounds to object instead.",
             "params": {
               "object": {
                 "name": "Object",
@@ -524,9 +275,9 @@
             }
           },
           "SetConstrainToLayout": {
-            "list-name": "Set Constrain To Layout",
+            "list-name": "Set Constrain To Layout (deprecated)",
             "display-text": "{my}: Set constrain to layout {0}",
-            "description": "Clamps cursor inside layout bounds and fires On Layout Edge Hit.",
+            "description": "Use Set bounds instead.",
             "params": {
               "enabled": {
                 "name": "Enabled",
@@ -534,10 +285,432 @@
               }
             }
           },
+          "AddHomingTarget": {
+            "list-name": "Add snap target",
+            "display-text": "{my}: Add {0} as snap target",
+            "description": "Let the cursor snap to these objects (magnet, homing). Turn snapping on with the Snapping property or Set snapping.",
+            "params": {
+              "object": {
+                "name": "Object",
+                "desc": "The objects to snap to. All picked ones are added."
+              }
+            }
+          },
+          "ClearHomingTargets": {
+            "list-name": "Remove all snap targets",
+            "display-text": "{my}: Remove all snap targets",
+            "description": "Stop the cursor from snapping to every object added so far.",
+            "params": {}
+          },
+          "RemoveHomingTarget": {
+            "list-name": "Remove snap target",
+            "display-text": "{my}: Remove {0} as snap target",
+            "description": "Stop the cursor from snapping to these objects.",
+            "params": {
+              "object": {
+                "name": "Object",
+                "desc": "The objects to stop snapping to. All picked ones are removed."
+              }
+            }
+          },
+          "SetHomingEnabled": {
+            "list-name": "Set Homing Enabled (deprecated)",
+            "display-text": "{my}: Set homing {0}",
+            "description": "Use Set snapping instead.",
+            "params": {
+              "enabled": {
+                "name": "Enabled",
+                "desc": "Whether homing is active"
+              }
+            }
+          },
+          "SetHomingMode": {
+            "list-name": "Set Homing Mode (deprecated)",
+            "display-text": "{my}: Set homing mode to {0}",
+            "description": "Use Set snapping instead.",
+            "params": {
+              "mode": {
+                "name": "Mode",
+                "desc": "Steer = gentle pull, Snap = instant lock-on by radius, Snap on collision = lock-on by collision overlap",
+                "items": {
+                  "steer": "Steer (pull)",
+                  "snap": "Snap (lock)",
+                  "snapcollision": "Snap on collision"
+                }
+              }
+            }
+          },
+          "SetHomingRadius": {
+            "list-name": "Set Homing Radius (deprecated)",
+            "display-text": "{my}: Set homing radius to {0}",
+            "description": "Use Set snapping instead.",
+            "params": {
+              "radius": {
+                "name": "Radius",
+                "desc": "Homing detection radius in pixels"
+              }
+            }
+          },
+          "SetHomingStrength": {
+            "list-name": "Set Homing Strength (deprecated)",
+            "display-text": "{my}: Set homing strength to {0}",
+            "description": "Use Set snapping instead.",
+            "params": {
+              "strength": {
+                "name": "Strength",
+                "desc": "Homing pull strength (0 to 1)"
+              }
+            }
+          },
+          "SetSnapping": {
+            "list-name": "Set snapping",
+            "display-text": "{my}: Set snapping to {0}, distance {1}, strength {2}",
+            "description": "Set how the cursor snaps to its snap targets, like a magnet. Add the objects with Add snap target.",
+            "params": {
+              "mode": {
+                "name": "Mode",
+                "desc": "Pull steers gently toward the nearest target. Snap jumps onto it.",
+                "items": {
+                  "off": "Off",
+                  "pull": "Pull when near",
+                  "snap": "Snap when near",
+                  "overlap": "Snap when touching"
+                }
+              },
+              "distance": {
+                "name": "Distance",
+                "desc": "How near the cursor must be, in pixels. Not used by Snap when touching."
+              },
+              "strength": {
+                "name": "Strength",
+                "desc": "How strong the pull is, from 0 to 1."
+              }
+            }
+          },
+          "SetHoverMode": {
+            "list-name": "Set hover detection",
+            "display-text": "{my}: Set hover detection to {0}",
+            "description": "Set whether Is over object checks the cursor's origin or its whole collision shape.",
+            "params": {
+              "mode": {
+                "name": "Mode",
+                "desc": "Origin works like a mouse pointer. Collision shape is more forgiving for a big cursor.",
+                "items": {
+                  "point": "Origin",
+                  "overlap": "Collision shape"
+                }
+              }
+            }
+          },
+          "PressInteract": {
+            "list-name": "Press Interact (deprecated)",
+            "display-text": "{my}: Press interact {0}",
+            "description": "Use Simulate button instead.",
+            "params": {
+              "interactId": {
+                "name": "ID",
+                "desc": "Interact input identifier (e.g. \"interact\", \"fire\", \"jump\")"
+              }
+            }
+          },
+          "ReleaseInteract": {
+            "list-name": "Release Interact (deprecated)",
+            "display-text": "{my}: Release interact {0}",
+            "description": "Use Simulate button instead.",
+            "params": {
+              "interactId": {
+                "name": "ID",
+                "desc": "Interact input identifier — must match the ID used in Press Interact"
+              }
+            }
+          },
+          "SimulateButton": {
+            "list-name": "Simulate button",
+            "display-text": "{my}: {1} button {0}",
+            "description": "Press the cursor's button from any input, such as a mouse click, a touch or a key. Buttons under the cursor react to it.",
+            "params": {
+              "button": {
+                "name": "Button",
+                "desc": "Name of the button. The built-in controls use \"interact\". Use other names for more buttons, such as \"back\"."
+              },
+              "state": {
+                "name": "State",
+                "desc": "Click presses the button and releases it right after. Press holds it until you use Release.",
+                "items": {
+                  "click": "Click",
+                  "press": "Press",
+                  "release": "Release"
+                }
+              }
+            }
+          },
+          "SetAcceleration": {
+            "list-name": "Set acceleration",
+            "display-text": "{my}: Set acceleration to {0}",
+            "description": "Set how quickly the cursor speeds up, in pixels per second per second.",
+            "params": {
+              "rate": {
+                "name": "Acceleration",
+                "desc": "Acceleration rate (pixels/sec²)"
+              }
+            }
+          },
+          "SetDeceleration": {
+            "list-name": "Set deceleration",
+            "display-text": "{my}: Set deceleration to {0}",
+            "description": "Set how quickly the cursor slows down, in pixels per second per second.",
+            "params": {
+              "rate": {
+                "name": "Deceleration",
+                "desc": "Deceleration rate (pixels/sec²)"
+              }
+            }
+          },
+          "SetDirectionMode": {
+            "list-name": "Set directions",
+            "display-text": "{my}: Set directions to {0}",
+            "description": "Set which directions the cursor can move in.",
+            "params": {
+              "mode": {
+                "name": "Directions",
+                "desc": "The directions the cursor can move in.",
+                "items": {
+                  "up_down": "Up & Down",
+                  "left_right": "Left & Right",
+                  "four": "4 Directions",
+                  "eight": "8 Directions"
+                }
+              }
+            }
+          },
+          "SetMaxSpeed": {
+            "list-name": "Set max speed",
+            "display-text": "{my}: Set max speed to {0}",
+            "description": "Set the fastest the cursor can move, in pixels per second.",
+            "params": {
+              "speed": {
+                "name": "Max Speed",
+                "desc": "Maximum movement speed (pixels/sec)"
+              }
+            }
+          },
+          "SetPosition": {
+            "list-name": "Set Position (deprecated)",
+            "display-text": "{my}: Set position to ({0}, {1})",
+            "description": "Use Follow position instead.",
+            "params": {
+              "x": {
+                "name": "X",
+                "desc": "Target X position"
+              },
+              "y": {
+                "name": "Y",
+                "desc": "Target Y position"
+              }
+            }
+          },
+          "SetVelocity": {
+            "list-name": "Set velocity",
+            "display-text": "{my}: Set velocity to ({0}, {1})",
+            "description": "Push the cursor at a speed, in pixels per second on each axis.",
+            "params": {
+              "velX": {
+                "name": "Velocity X",
+                "desc": "Horizontal velocity (pixels/sec)"
+              },
+              "velY": {
+                "name": "Velocity Y",
+                "desc": "Vertical velocity (pixels/sec)"
+              }
+            }
+          },
+          "FollowPosition": {
+            "list-name": "Follow position",
+            "display-text": "{my}: Follow ({0}, {1}) with smoothing {2}",
+            "description": "Move the cursor to a position, such as the mouse, a touch or another object. Use it every tick to keep following.",
+            "params": {
+              "x": {
+                "name": "X",
+                "desc": "X position to follow, for example Mouse.X or Touch.X."
+              },
+              "y": {
+                "name": "Y",
+                "desc": "Y position to follow, for example Mouse.Y or Touch.Y."
+              },
+              "smoothing": {
+                "name": "Smoothing",
+                "desc": "0 = move there at once. Up to 1 = trail behind more. With smoothing, solids block the cursor and Max speed applies."
+              }
+            }
+          },
+          "MoveToward": {
+            "list-name": "Simulate Direct Mouse Position (deprecated)",
+            "display-text": "{my}: Simulate direct mouse position ({0}, {1})",
+            "description": "Use Follow position with smoothing 0 instead.",
+            "params": {
+              "targetX": {
+                "name": "X",
+                "desc": "X position to place the cursor at"
+              },
+              "targetY": {
+                "name": "Y",
+                "desc": "Y position to place the cursor at"
+              }
+            }
+          },
+          "SimulateAxis": {
+            "list-name": "Simulate joystick",
+            "display-text": "{my}: Simulate joystick ({0}, {1})",
+            "description": "Move the cursor with an analog stick or on-screen joystick. Use it every tick. For the Gamepad object, use its Axis expression divided by 100.",
+            "params": {
+              "x": {
+                "name": "X",
+                "desc": "From -1 (left) to 1 (right), for example Gamepad.Axis(0, 0) / 100."
+              },
+              "y": {
+                "name": "Y",
+                "desc": "From -1 (up) to 1 (down), for example Gamepad.Axis(0, 1) / 100."
+              }
+            }
+          },
+          "SimulateControl": {
+            "list-name": "Simulate control",
+            "display-text": "{my}: Simulate pressing {0}",
+            "description": "Move the cursor in a direction. Use it every tick while your key or button is down.",
+            "params": {
+              "direction": {
+                "name": "Direction",
+                "desc": "Direction to simulate",
+                "items": {
+                  "up": "Up",
+                  "down": "Down",
+                  "left": "Left",
+                  "right": "Right"
+                }
+              }
+            }
+          },
+          "SimulateInteract": {
+            "list-name": "Simulate Interact (deprecated)",
+            "display-text": "{my}: Simulate interact [{0}]",
+            "description": "Use Simulate button instead.",
+            "params": {
+              "interactId": {
+                "name": "ID",
+                "desc": "Interact input identifier"
+              }
+            }
+          },
+          "SimulateMouse": {
+            "list-name": "Simulate mouse (deprecated)",
+            "display-text": "{my}: Simulate mouse at ({0}, {1}) smoothing {2}",
+            "description": "Use Follow position instead.",
+            "params": {
+              "targetX": {
+                "name": "Target X",
+                "desc": "X coordinate to follow"
+              },
+              "targetY": {
+                "name": "Target Y",
+                "desc": "Y coordinate to follow"
+              },
+              "smoothing": {
+                "name": "Smoothing",
+                "desc": "Follow responsiveness from 0 (frozen) to 1 (instant). Values around 0.1–0.3 feel like a smooth mouse cursor."
+              }
+            }
+          },
+          "AddSolid": {
+            "list-name": "Add solid",
+            "display-text": "{my}: Add {0} as solid",
+            "description": "Make these objects block the cursor, without giving them the Solid behavior.",
+            "params": {
+              "object": {
+                "name": "Object",
+                "desc": "The objects that block the cursor. All picked ones are added."
+              }
+            }
+          },
+          "ClearSolids": {
+            "list-name": "Remove all solids",
+            "display-text": "{my}: Remove all added solids",
+            "description": "Let the cursor pass through every object added with Add solid.",
+            "params": {}
+          },
+          "RemoveSolid": {
+            "list-name": "Remove solid",
+            "display-text": "{my}: Remove {0} as solid",
+            "description": "Let the cursor pass through objects added with Add solid.",
+            "params": {
+              "object": {
+                "name": "Object",
+                "desc": "The objects to pass through again. All picked ones are removed."
+              }
+            }
+          },
+          "SetAllowSliding": {
+            "list-name": "Set Allow Sliding (deprecated)",
+            "display-text": "{my}: Set allow sliding to {0}",
+            "description": "Use Set solid collisions instead.",
+            "params": {
+              "state": {
+                "name": "State",
+                "desc": "Enable or disable sliding along solid obstacles",
+                "items": {
+                  "enabled": "Enabled",
+                  "disabled": "Disabled"
+                }
+              }
+            }
+          },
+          "SetBounce": {
+            "list-name": "Set bounce",
+            "display-text": "{my}: Set bounce off {0}",
+            "description": "Set what the cursor bounces off. Give it a push with Set velocity to see it bounce.",
+            "params": {
+              "mode": {
+                "name": "Bounce off",
+                "desc": "Edges are the edges of the bounds, such as the layout.",
+                "items": {
+                  "none": "nothing",
+                  "solids": "solids",
+                  "constraints": "edges",
+                  "both": "solids and edges"
+                }
+              }
+            }
+          },
+          "SetSolidCollision": {
+            "list-name": "Set Solid Collision (deprecated)",
+            "display-text": "{my}: Set solid collision {0}",
+            "description": "Use Set solid collisions instead.",
+            "params": {
+              "enabled": {
+                "name": "Enabled",
+                "desc": "Whether automatic solid collision is active"
+              }
+            }
+          },
+          "SetSolidCollisions": {
+            "list-name": "Set solid collisions",
+            "display-text": "{my}: Set solid collisions to {0}",
+            "description": "Set what happens when the cursor touches an object with the Solid behavior.",
+            "params": {
+              "mode": {
+                "name": "Collisions",
+                "desc": "Slide moves along the solid. Off passes through, except for objects added with Add solid.",
+                "items": {
+                  "slide": "Slide along",
+                  "stop": "Stop",
+                  "off": "Off"
+                }
+              }
+            }
+          },
           "SetControls": {
-            "list-name": "Set controls",
+            "list-name": "Set controls (deprecated)",
             "display-text": "{my}: Set controls to {0}",
-            "description": "Choose which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves like earlier versions; every other option also binds Enter/Space and gamepad A to the \"interact\" input.",
+            "description": "Use the new Set controls instead. It can also turn them off.",
             "params": {
               "scheme": {
                 "name": "Controls",
@@ -554,9 +727,9 @@
             }
           },
           "SetDefaultControls": {
-            "list-name": "Set default controls",
+            "list-name": "Set default controls (deprecated)",
             "display-text": "{my}: Set default controls {0}",
-            "description": "Enable or disable the built-in controls (arrow keys unless the Controls property or Set controls chose otherwise). When disabled, use the Simulate Control action to drive movement from the event sheet.",
+            "description": "Use Set controls instead.",
             "params": {
               "state": {
                 "name": "Enabled",
@@ -564,27 +737,10 @@
               }
             }
           },
-          "SetDirectionMode": {
-            "list-name": "Set Direction Mode",
-            "display-text": "{my}: Set direction mode to {0}",
-            "description": "Limits the axes the cursor can move along. Up & Down disables horizontal movement; Left & Right disables vertical movement; 4 Directions snaps to the dominant axis per tick; 8 Directions allows full free movement.",
-            "params": {
-              "mode": {
-                "name": "Mode",
-                "desc": "Movement direction constraint",
-                "items": {
-                  "up_down": "Up & Down",
-                  "left_right": "Left & Right",
-                  "four": "4 Directions",
-                  "eight": "8 Directions"
-                }
-              }
-            }
-          },
           "SetEnabled": {
-            "list-name": "Set Enabled",
+            "list-name": "Set enabled",
             "display-text": "{my}: Set enabled {0}",
-            "description": "Enables or disables the Virtual Cursor behavior.",
+            "description": "Turn the cursor on or off. While off it does not move and buttons ignore it.",
             "params": {
               "enabled": {
                 "name": "Enabled",
@@ -593,13 +749,13 @@
             }
           },
           "SetIgnoringInput": {
-            "list-name": "Set Ignoring Input",
+            "list-name": "Set ignoring input",
             "display-text": "{my}: Set ignoring input {0}",
-            "description": "When enabled, all movement input is ignored — arrow keys are not read and every Simulate action (Simulate Control / Axis / Mouse / Direct Mouse Position / Interact) does nothing. The cursor coasts to a stop while still ticking; direct drives like Set Position and Set Velocity still work. Use it to freeze input for cutscenes or menus.",
+            "description": "Ignore the player's input, for example in a cutscene. The cursor slows down and stops.",
             "params": {
               "state": {
                 "name": "State",
-                "desc": "Enable to ignore (freeze) input, disable to resume",
+                "desc": "Enabled ignores input. Disabled listens to it again.",
                 "items": {
                   "enabled": "Enabled",
                   "disabled": "Disabled"
@@ -607,149 +763,53 @@
               }
             }
           },
+          "SetPlayerControls": {
+            "list-name": "Set controls",
+            "display-text": "{my}: Set controls to {0}",
+            "description": "Choose which keys or gamepad move the cursor, or turn the built-in controls off.",
+            "params": {
+              "controls": {
+                "name": "Controls",
+                "desc": "Enter, Space and gamepad A also press the cursor's button, except with Arrow keys (move only).",
+                "items": {
+                  "none": "None",
+                  "all": "Arrow keys + WASD + Gamepad",
+                  "arrows_gamepad": "Arrow keys + Gamepad",
+                  "wasd_gamepad": "WASD + Gamepad",
+                  "gamepad": "Gamepad",
+                  "wasd": "WASD",
+                  "arrows": "Arrow keys (move only)"
+                }
+              }
+            }
+          },
           "SetPositionControl": {
-            "list-name": "Set Position Control",
-            "display-text": "{my}: Set position control {0}",
-            "description": "Sets whether this behavior controls the object's position, or hands control to another system such as a Tween. Movement state is kept, so switching back resumes from the object's current position.",
+            "list-name": "Set moved by",
+            "display-text": "{my}: Let {0} move the object",
+            "description": "Let something else move the object for a while, such as a Tween, then give it back to the cursor.",
             "params": {
               "owner": {
-                "name": "Controlled by",
-                "desc": "Behavior = this behavior sets the position each tick; External = another system does",
+                "name": "Moved by",
+                "desc": "What moves the object from now on.",
                 "items": {
-                  "behavior": "Behavior",
-                  "external": "External"
+                  "behavior": "Virtual Cursor",
+                  "external": "other behaviors"
                 }
               }
             }
           }
         },
         "conditions": {
-          "IsInHomingRange": {
-            "list-name": "Is In Homing Range",
-            "display-text": "{my}: Is in homing range",
-            "description": "True when at least one homing target is within the homing radius.",
-            "params": {}
-          },
-          "OnHomingSnapped": {
-            "list-name": "On Homing Snapped",
-            "display-text": "{my}: On Homing Snapped",
-            "description": "Fires when the cursor teleports to a homing target in Snap mode.",
-            "params": {}
-          },
-          "OnHomingTargetEntered": {
-            "list-name": "On Homing Target Entered",
-            "display-text": "{my}: On Homing Target Entered",
-            "description": "Fires when the cursor enters the homing radius of a target.",
-            "params": {}
-          },
-          "OnHomingTargetExited": {
-            "list-name": "On Homing Target Exited",
-            "display-text": "{my}: On Homing Target Exited",
-            "description": "Fires when the cursor leaves the homing radius of all targets.",
-            "params": {}
-          },
-          "IsHovering": {
-            "list-name": "Is Hovering",
-            "display-text": "{my}: Is hovering {0}",
-            "description": "True while the cursor is over an instance of the given object, using the current Hover Detection mode. When several overlap, the front-most (top-layered) one is chosen. Hidden instances and instances on hidden layers are ignored. Records that instance — read HoveredUID and use System → Pick by UID to act on that exact instance. Wrap in System → Trigger once while true for an 'on hover enter' event.",
-            "params": {
-              "object": {
-                "name": "Object",
-                "desc": "Object type to test the cursor against"
-              }
-            }
-          },
-          "IsInteractHeld": {
-            "list-name": "Is Interact Held",
-            "display-text": "{my}: Interact {0} is held",
-            "description": "True while the named interact input is pressed and not yet released. Leave ID empty to check if any interact input is currently held.",
-            "params": {
-              "interactId": {
-                "name": "ID",
-                "desc": "Interact input identifier, or empty string to check if any interact is held"
-              }
-            }
-          },
-          "OnInteractPressed": {
-            "list-name": "On Interact Pressed",
-            "display-text": "{my}: On interact {0} pressed",
-            "description": "Fires when Press Interact is called for the given ID. Leave ID empty to fire for any interact press.",
-            "params": {
-              "interactId": {
-                "name": "ID",
-                "desc": "Interact input identifier to filter on, or leave empty to match any"
-              }
-            }
-          },
-          "OnInteractReleased": {
-            "list-name": "On Interact Released",
-            "display-text": "{my}: On interact {0} released",
-            "description": "Fires when Release Interact is called for the given ID. Leave ID empty to fire for any interact release.",
-            "params": {
-              "interactId": {
-                "name": "ID",
-                "desc": "Interact input identifier to filter on, or leave empty to match any"
-              }
-            }
-          },
-          "IsMoving": {
-            "list-name": "Is Moving",
-            "display-text": "{my}: Is moving",
-            "description": "True if the cursor has non-zero velocity.",
-            "params": {}
-          },
-          "OnLayoutEdgeHit": {
-            "list-name": "On Layout Edge Hit",
-            "display-text": "{my}: On Layout Edge Hit",
-            "description": "Fires when the cursor hits the layout boundary while constrained.",
-            "params": {}
-          },
-          "IsBlocked": {
-            "list-name": "Is Blocked",
-            "display-text": "{my}: Was blocked by a solid this tick",
-            "description": "True if the cursor was pushed out of a solid object this tick.",
-            "params": {}
-          },
-          "OnSolidHit": {
-            "list-name": "On Solid Hit",
-            "display-text": "{my}: On Solid Hit",
-            "description": "Fires when the cursor collides with a solid object and is pushed out.",
-            "params": {}
-          },
-          "HasPositionControl": {
-            "list-name": "Has Position Control",
-            "display-text": "{my}: Has position control",
-            "description": "True if this behavior is currently controlling the object's position, as set by Set Position Control. Invert to run logic only while another system is moving the object.",
-            "params": {}
-          },
           "IsCircularConstraintActive": {
-            "list-name": "Is Circular Constraint Active",
+            "list-name": "Is Circular Constraint Active (deprecated)",
             "display-text": "{my}: Circular constraint is active",
-            "description": "True while a circular constraint is set (via Set Circular Constraint).",
-            "params": {}
-          },
-          "IsEnabled": {
-            "list-name": "Is Enabled",
-            "display-text": "{my}: Is enabled",
-            "description": "True if the Virtual Cursor behavior is currently active.",
-            "params": {}
-          },
-          "IsIgnoringInput": {
-            "list-name": "Is Ignoring Input",
-            "display-text": "{my}: Is ignoring input",
-            "description": "True while movement input is being ignored (set via Set Ignoring Input).",
-            "params": {}
-          },
-          "OnBounce": {
-            "list-name": "On Bounce",
-            "display-text": "{my}: On Bounce",
-            "description": "Fires when the cursor reflects off a surface it is set to bounce on — a solid, a custom object, or a constraint edge. Fires once per tick.",
+            "description": "Kept for existing projects.",
             "params": {}
           },
           "OnCircularEdgeHit": {
-            "list-name": "On Circular Edge Hit",
+            "list-name": "On Circular Edge Hit (deprecated)",
             "display-text": "{my}: On circular {0} edge hit",
-            "description": "Fires when the cursor first reaches the edge of the circular constraint. Outer = pushed out to Max radius (e.g. slingshot fully drawn); Inner = pulled in to Min radius.",
+            "description": "Use On hit edge instead.",
             "params": {
               "edge": {
                 "name": "Edge",
@@ -761,117 +821,194 @@
                 }
               }
             }
-          }
-        },
-        "expressions": {
-          "CountHomingTargets": {
-            "translated-name": "CountHomingTargets",
-            "description": "Returns the total number of registered homing targets.",
-            "params": {}
           },
-          "GetHomingTargetUIDByIndex": {
-            "translated-name": "GetHomingTargetUIDByIndex",
-            "description": "Returns the UID of a registered homing target by index, or -1.",
+          "OnEdgeHit": {
+            "list-name": "On hit edge",
+            "display-text": "{my} On hit {0} edge",
+            "description": "Triggered when the cursor reaches an edge of its bounds: the layout, a rectangle, an object or a circle.",
             "params": {
-              "index": {
-                "name": "Index",
-                "desc": "Zero-based index into the homing targets list"
+              "edge": {
+                "name": "Edge",
+                "desc": "Which edge. Circle edges are for Set bounds to circle.",
+                "items": {
+                  "any": "any",
+                  "left": "left",
+                  "right": "right",
+                  "top": "top",
+                  "bottom": "bottom",
+                  "circle_outer": "circle outer",
+                  "circle_inner": "circle inner"
+                }
               }
             }
           },
-          "HomingTargetDist": {
-            "translated-name": "HomingTargetDist",
-            "description": "Returns distance to the nearest in-range homing target, or -1.",
+          "OnLayoutEdgeHit": {
+            "list-name": "On Layout Edge Hit (deprecated)",
+            "display-text": "{my}: On Layout Edge Hit",
+            "description": "Use On hit edge instead.",
             "params": {}
           },
-          "HomingTargetUID": {
-            "translated-name": "HomingTargetUID",
-            "description": "Returns the UID of the nearest in-range homing target, or -1.",
+          "IsInHomingRange": {
+            "list-name": "Is near snap target",
+            "display-text": "{my} Is near a snap target",
+            "description": "True while a snap target is close enough to pull or snap the cursor.",
             "params": {}
           },
-          "HoveredUID": {
-            "translated-name": "HoveredUID",
-            "description": "Returns the UID of the front-most (top-layered) instance the cursor is hovering, as found by the most recent 'Is Hovering' check, or -1 if none. Use with System → Pick by UID to act on that instance (e.g. the item to highlight or grab).",
+          "OnHomingSnapped": {
+            "list-name": "On Homing Snapped (deprecated)",
+            "display-text": "{my}: On Homing Snapped",
+            "description": "Use On snapped instead. It triggers once per snap, not every tick.",
             "params": {}
           },
-          "Acceleration": {
-            "translated-name": "Acceleration",
-            "description": "Returns the current acceleration in pixels per second squared.",
+          "OnHomingTargetEntered": {
+            "list-name": "On near snap target",
+            "display-text": "{my} On near a snap target",
+            "description": "Triggered when the cursor gets close enough to a snap target.",
             "params": {}
           },
-          "AxisX": {
-            "translated-name": "AxisX",
-            "description": "Returns the current horizontal axis input value (-1 to 1).",
+          "OnHomingTargetExited": {
+            "list-name": "On no longer near snap target",
+            "display-text": "{my} On no longer near snap target",
+            "description": "Triggered when the cursor is no longer close to any snap target.",
             "params": {}
           },
-          "AxisY": {
-            "translated-name": "AxisY",
-            "description": "Returns the current vertical axis input value (-1 to 1).",
+          "OnSnapped": {
+            "list-name": "On snapped",
+            "display-text": "{my} On snapped",
+            "description": "Triggered once when the cursor snaps onto a target. The SnapTargetUID expression tells you which one.",
             "params": {}
           },
-          "CursorX": {
-            "translated-name": "CursorX",
-            "description": "Returns the current X position of the cursor object.",
+          "IsHovering": {
+            "list-name": "Is over object",
+            "display-text": "{my} Is over {0}",
+            "description": "True while the cursor is over an object. Pick that one object with Pick by unique ID and the HoveredUID expression.",
+            "params": {
+              "object": {
+                "name": "Object",
+                "desc": "The object to check. If the cursor is over several, the front one counts."
+              }
+            }
+          },
+          "IsInteractHeld": {
+            "list-name": "Is button down",
+            "display-text": "{my} Button {0} is down",
+            "description": "True while the cursor's button is held down. Leave the name empty for any button.",
+            "params": {
+              "interactId": {
+                "name": "Button",
+                "desc": "Name of the button. The built-in controls use \"interact\". Empty = any button."
+              }
+            }
+          },
+          "OnInteractPressed": {
+            "list-name": "On button pressed",
+            "display-text": "{my} On button {0} pressed",
+            "description": "Triggered when the cursor's button is pressed. Leave the name empty for any button.",
+            "params": {
+              "interactId": {
+                "name": "Button",
+                "desc": "Name of the button. The built-in controls use \"interact\". Empty = any button."
+              }
+            }
+          },
+          "OnInteractReleased": {
+            "list-name": "On button released",
+            "display-text": "{my} On button {0} released",
+            "description": "Triggered when the cursor's button is released. Leave the name empty for any button.",
+            "params": {
+              "interactId": {
+                "name": "Button",
+                "desc": "Name of the button. The built-in controls use \"interact\". Empty = any button."
+              }
+            }
+          },
+          "IsMoving": {
+            "list-name": "Is moving",
+            "display-text": "{my} Is moving",
+            "description": "True while the cursor is moving.",
             "params": {}
           },
-          "CursorY": {
-            "translated-name": "CursorY",
-            "description": "Returns the current Y position of the cursor object.",
+          "IsBlocked": {
+            "list-name": "Is blocked by solid",
+            "display-text": "{my} Is blocked by a solid",
+            "description": "True while a solid is blocking the cursor.",
             "params": {}
           },
-          "Deceleration": {
-            "translated-name": "Deceleration",
-            "description": "Returns the current deceleration in pixels per second squared.",
+          "OnBounce": {
+            "list-name": "On bounce",
+            "display-text": "{my} On bounce",
+            "description": "Triggered when the cursor bounces off a solid or an edge.",
             "params": {}
           },
-          "MaxSpeed": {
-            "translated-name": "MaxSpeed",
-            "description": "Returns the current maximum movement speed in pixels per second.",
+          "OnSolidHit": {
+            "list-name": "On hit solid",
+            "display-text": "{my} On hit solid",
+            "description": "Triggered when the cursor hits a solid.",
             "params": {}
           },
-          "MovingAngle": {
-            "translated-name": "MovingAngle",
-            "description": "Returns the current movement angle in degrees based on the cursor's velocity vector.",
+          "HasPositionControl": {
+            "list-name": "Is moved by cursor",
+            "display-text": "{my} Is moved by the cursor",
+            "description": "True while Virtual Cursor moves the object. False after Set moved by gave it to other behaviors.",
             "params": {}
           },
-          "Speed": {
-            "translated-name": "Speed",
-            "description": "Returns the cursor's current movement speed in pixels per second.",
+          "IsEnabled": {
+            "list-name": "Is enabled",
+            "display-text": "{my} Is enabled",
+            "description": "True while the cursor is on.",
             "params": {}
           },
-          "VelocityX": {
-            "translated-name": "VelocityX",
-            "description": "Returns the current horizontal velocity in pixels per second.",
+          "IsIgnoringInput": {
+            "list-name": "Is ignoring input",
+            "display-text": "{my} Is ignoring input",
+            "description": "True while the player's input is ignored.",
+            "params": {}
+          }
+        },
+        "expressions": {
+          "BoundsEdge": {
+            "translated-name": "BoundsEdge",
+            "description": "The position of one edge of the bounds. Use \"left\", \"top\", \"right\" or \"bottom\".",
+            "params": {
+              "edge": {
+                "name": "Edge",
+                "desc": "\"left\", \"top\", \"right\" or \"bottom\"."
+              }
+            }
+          },
+          "BoundsObjectUID": {
+            "translated-name": "BoundsObjectUID",
+            "description": "The unique ID of the object the cursor is kept in or around, or -1. Use it with Pick by unique ID.",
             "params": {}
           },
-          "VelocityY": {
-            "translated-name": "VelocityY",
-            "description": "Returns the current vertical velocity in pixels per second.",
+          "CircleAngle": {
+            "translated-name": "CircleAngle",
+            "description": "The angle from the center of the circle to the cursor, from 0 to 360. Use it to rotate a dial. 0 without a circle.",
             "params": {}
           },
-          "CountSolids": {
-            "translated-name": "CountSolids",
-            "description": "Returns the total number of registered explicit solids.",
+          "CircleDistance": {
+            "translated-name": "CircleDistance",
+            "description": "The distance from the center of the circle to the cursor, in pixels. 0 without a circle.",
             "params": {}
           },
-          "SolidUID": {
-            "translated-name": "SolidUID",
-            "description": "Returns the UID of the last solid hit this tick, or -1.",
+          "CirclePull": {
+            "translated-name": "CirclePull",
+            "description": "How far the cursor is pulled out, from 0 (min radius) to 1 (max radius). Use it for the power of a slingshot or a joystick.",
             "params": {}
           },
-          "BounceMode": {
-            "translated-name": "BounceMode",
-            "description": "Returns which Bounce type is active as a token: \"none\", \"solids\", \"constraints\", or \"both\" (solids and constraints).",
+          "CircleTurns": {
+            "translated-name": "CircleTurns",
+            "description": "How many turns the cursor made around the circle, such as 1.5. Clockwise adds, counterclockwise subtracts.",
             "params": {}
           },
           "ConstraintAngle": {
             "translated-name": "ConstraintAngle",
-            "description": "Angle in degrees (0–360) from the circular constraint's center to the cursor. The dial/spin angle. Returns 0 when no circular constraint is active.",
+            "description": "Use CircleAngle instead.",
             "params": {}
           },
           "ConstraintBound": {
             "translated-name": "ConstraintBound",
-            "description": "Returns one edge of the active rectangular constraint region. Pass \"left\", \"top\", \"right\", or \"bottom\". Left and Top return 0, Right and Bottom return the layout size, when no custom bounds are set.",
+            "description": "Use BoundsEdge instead.",
             "params": {
               "side": {
                 "name": "Side",
@@ -881,12 +1018,12 @@
           },
           "ConstraintBoundsObjectUID": {
             "translated-name": "ConstraintBoundsObjectUID",
-            "description": "UID of the object set via Set Constraint Bounds to Object, or -1. Use with System → Pick by UID to act on it.",
+            "description": "Use BoundsObjectUID instead.",
             "params": {}
           },
           "ConstraintCenter": {
             "translated-name": "ConstraintCenter",
-            "description": "Returns the X or Y position of the circular constraint's center. Pass \"x\" or \"y\". Returns 0 when no circular constraint is active.",
+            "description": "Kept for existing projects.",
             "params": {
               "axis": {
                 "name": "Axis",
@@ -896,27 +1033,27 @@
           },
           "ConstraintCircleObjectUID": {
             "translated-name": "ConstraintCircleObjectUID",
-            "description": "UID of the object set via Set Circular Constraint to Object, or -1. Use with System → Pick by UID to act on it.",
+            "description": "Use BoundsObjectUID instead.",
             "params": {}
           },
           "ConstraintDistance": {
             "translated-name": "ConstraintDistance",
-            "description": "Current distance in pixels from the circular constraint's center to the cursor. The pull / draw length. Returns 0 when no circular constraint is active.",
+            "description": "Use CircleDistance instead.",
             "params": {}
           },
           "ConstraintObjectUID": {
             "translated-name": "ConstraintObjectUID",
-            "description": "Shorthand: returns ConstraintCircleObjectUID if set, else ConstraintBoundsObjectUID, else -1. Use when only one object constraint is active at a time.",
+            "description": "Use BoundsObjectUID instead.",
             "params": {}
           },
           "ConstraintPull": {
             "translated-name": "ConstraintPull",
-            "description": "How far the cursor is drawn within the constraint band, normalized 0–1 (0 = at Min radius, 1 = at Max radius). Ideal for slingshot/joystick power. Returns 0 when inactive or Min equals Max.",
+            "description": "Use CirclePull instead.",
             "params": {}
           },
           "ConstraintRadius": {
             "translated-name": "ConstraintRadius",
-            "description": "Returns the inner or outer radius of the active circular constraint. Pass \"min\" or \"max\". Returns 0 when no circular constraint is active.",
+            "description": "Kept for existing projects.",
             "params": {
               "type": {
                 "name": "Type",
@@ -926,12 +1063,122 @@
           },
           "ConstraintRevolutions": {
             "translated-name": "ConstraintRevolutions",
-            "description": "Accumulated rotation expressed as full turns (ConstraintRotation / 360) — signed and fractional, e.g. 1.5 = one and a half turns one way, -3 = three turns the other. Ideal for 'spin N times to unlock' checks. Zero it with Reset Circular Rotation.",
+            "description": "Use CircleTurns instead.",
             "params": {}
           },
           "ConstraintRotation": {
             "translated-name": "ConstraintRotation",
-            "description": "Total accumulated rotation in degrees while a circular constraint is active — signed (one spin direction adds, the other subtracts) and unbounded, so a full turn reads 360, two turns 720. Use abs() if direction doesn't matter. Zero it with Reset Circular Rotation.",
+            "description": "Use CircleTurns, times 360 for degrees instead.",
+            "params": {}
+          },
+          "CountHomingTargets": {
+            "translated-name": "CountHomingTargets",
+            "description": "Kept for existing projects.",
+            "params": {}
+          },
+          "GetHomingTargetUIDByIndex": {
+            "translated-name": "GetHomingTargetUIDByIndex",
+            "description": "Kept for existing projects.",
+            "params": {
+              "index": {
+                "name": "Index",
+                "desc": "Zero-based index into the homing targets list"
+              }
+            }
+          },
+          "HomingTargetDist": {
+            "translated-name": "HomingTargetDist",
+            "description": "Use SnapTargetDistance instead.",
+            "params": {}
+          },
+          "HomingTargetUID": {
+            "translated-name": "HomingTargetUID",
+            "description": "Use SnapTargetUID instead.",
+            "params": {}
+          },
+          "SnapTargetDistance": {
+            "translated-name": "SnapTargetDistance",
+            "description": "The distance to the nearest snap target in reach, in pixels, or -1.",
+            "params": {}
+          },
+          "SnapTargetUID": {
+            "translated-name": "SnapTargetUID",
+            "description": "The unique ID of the nearest snap target in reach, or -1. Use it with Pick by unique ID.",
+            "params": {}
+          },
+          "HoveredUID": {
+            "translated-name": "HoveredUID",
+            "description": "The unique ID of the object found by the last Is over object, or -1. Use it with Pick by unique ID.",
+            "params": {}
+          },
+          "Acceleration": {
+            "translated-name": "Acceleration",
+            "description": "The acceleration, in pixels per second per second.",
+            "params": {}
+          },
+          "AxisX": {
+            "translated-name": "AxisX",
+            "description": "The horizontal input of the built-in controls, from -1 (left) to 1 (right).",
+            "params": {}
+          },
+          "AxisY": {
+            "translated-name": "AxisY",
+            "description": "The vertical input of the built-in controls, from -1 (up) to 1 (down).",
+            "params": {}
+          },
+          "CursorX": {
+            "translated-name": "CursorX",
+            "description": "Use the object's own X instead.",
+            "params": {}
+          },
+          "CursorY": {
+            "translated-name": "CursorY",
+            "description": "Use the object's own Y instead.",
+            "params": {}
+          },
+          "Deceleration": {
+            "translated-name": "Deceleration",
+            "description": "The deceleration, in pixels per second per second.",
+            "params": {}
+          },
+          "MaxSpeed": {
+            "translated-name": "MaxSpeed",
+            "description": "The maximum speed, in pixels per second.",
+            "params": {}
+          },
+          "MovingAngle": {
+            "translated-name": "MovingAngle",
+            "description": "The angle the cursor is moving at, in degrees.",
+            "params": {}
+          },
+          "Speed": {
+            "translated-name": "Speed",
+            "description": "The cursor's current speed, in pixels per second.",
+            "params": {}
+          },
+          "VelocityX": {
+            "translated-name": "VelocityX",
+            "description": "The horizontal speed, in pixels per second. Negative is left.",
+            "params": {}
+          },
+          "VelocityY": {
+            "translated-name": "VelocityY",
+            "description": "The vertical speed, in pixels per second. Negative is up.",
+            "params": {}
+          },
+          "BounceMode": {
+            "translated-name": "BounceMode",
+            "description": "Kept for existing projects.",
+            "params": {}
+          },
+          "CountSolids": {
+            "translated-name": "CountSolids",
+            "description": "Kept for existing projects.",
+            "params": {}
+          },
+          "SolidUID": {
+            "translated-name": "SolidUID",
+            "description": "The unique ID of the solid blocking the cursor, or -1.",
             "params": {}
           }
         }

@@ -1,12 +1,12 @@
 export const config = {
-  listName: "Remove Solid",
+  listName: "Remove solid",
   displayText: "{my}: Remove {0} as solid",
-  description: "Removes picked instances of an object from the solids list.",
+  description: "Let the cursor pass through objects added with Add solid.",
   params: [
     {
       id: "object",
       name: "Object",
-      desc: "Object instances to remove from solids",
+      desc: "The objects to pass through again. All picked ones are removed.",
       type: "object",
     },
   ],

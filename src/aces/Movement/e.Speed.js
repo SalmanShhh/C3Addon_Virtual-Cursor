@@ -1,6 +1,6 @@
 export const config = {
   returnType: "number",
-  description: "Returns the cursor's current movement speed in pixels per second.",
+  description: "The cursor's current speed, in pixels per second.",
   params: [],
 };
 

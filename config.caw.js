@@ -16,7 +16,7 @@ export const minConstructVersion = undefined;
 export const author        = "SalmanShh";
 export const website       = "https://www.construct.net";
 export const documentation = "https://www.construct.net";
-export const description   = "Turns any world object into a controllable cursor with event-driven movement, Homing/Snapping magnet, solids, and interact input, that supports All Inputs e.g gamepad, touch, mouse, and keyboard.";
+export const description   = "Turns any object into a cursor the player moves with a gamepad, keyboard, mouse or touch. Snaps to objects, stops at solids, stays in bounds and presses buttons.";
 export const category = ADDON_CATEGORY.GENERAL;
 
 export const hasDomside = false;
@@ -44,13 +44,14 @@ export const files = {
 // Keys are the folder names under src/aces/; values are the display labels
 // shown in the Construct event sheet editor.
 export const aceCategories = {
-  Input:    "Input",
+  Simulate: "Simulate controls",
+  Input:    "Button",
+  Hover:    "Hover",
   Movement: "Movement",
-  Homing:   "Homing",
-  Solids:    "Solids",
-  State:     "State",
-  Hover:     "Hover",
-  Simulate:  "Simulate Controls",
+  Homing:   "Snapping",
+  Solids:   "Solids",
+  Bounds:   "Bounds",
+  State:    "General",
 };
 
 // ── Addon capability flags ────────────────────────────────────────────────────
@@ -78,33 +79,34 @@ export const info = {
 // ── Editor properties ─────────────────────────────────────────────────────────
 // These appear in the Construct editor's Properties panel.
 // Index order MUST match the _getInitProperties() reads in src/runtime/instance.js.
+// Existing projects rely on the ids, order and defaults: only ever add new ones at the end.
 export const properties = [
   {
     type: PROPERTY_TYPE.FLOAT,
     id:   "maxSpeed",
     name: "Max Speed",
-    desc: "Maximum cursor movement speed in pixels per second.",
+    desc: "The fastest the cursor can move, in pixels per second.",
     options: { initialValue: 600 },
   },
   {
     type: PROPERTY_TYPE.FLOAT,
     id:   "acceleration",
     name: "Acceleration",
-    desc: "Rate of acceleration toward max speed, in pixels per second squared.",
+    desc: "How quickly the cursor speeds up, in pixels per second per second.",
     options: { initialValue: 1800 },
   },
   {
     type: PROPERTY_TYPE.FLOAT,
     id:   "deceleration",
     name: "Deceleration",
-    desc: "Rate of deceleration when axis input is zero, in pixels per second squared.",
+    desc: "How quickly the cursor slows down when the player lets go, in pixels per second per second.",
     options: { initialValue: 2400 },
   },
   {
     type: PROPERTY_TYPE.COMBO,
     id:   "directionMode",
     name: "Directions",
-    desc: "Limits the axes the cursor can move along. Up & Down disables horizontal movement; Left & Right disables vertical movement; 4 Directions snaps to the dominant axis; 8 Directions allows full free movement.",
+    desc: "The directions the cursor can move in. 8 Directions also moves freely with an analog stick.",
     options: {
       initialValue: "eight",
       items: [
@@ -118,27 +120,27 @@ export const properties = [
   {
     type: PROPERTY_TYPE.CHECK,
     id:   "allowSliding",
-    name: "Allow Sliding",
-    desc: "When enabled, the cursor slides along solid obstacles rather than stopping on contact. When disabled, all velocity is zeroed on any solid hit.",
+    name: "Slide Along Solids",
+    desc: "Slide along solids instead of stopping when touching them.",
     options: { initialValue: true },
   },
   {
     type: PROPERTY_TYPE.CHECK,
     id:   "defaultControls",
     name: "Use Controls",
-    desc: "If enabled, the built-in controls chosen in Controls move the cursor (arrow keys by default). Otherwise, use the Simulate Control actions to drive movement from the event sheet.",
+    desc: "Let the player move the cursor with the keys or gamepad chosen in Controls. Turn off to move it only with events.",
     options: { initialValue: true },
   },
   {
     type: PROPERTY_TYPE.COMBO,
     id:   "hoverMode",
     name: "Hover Detection",
-    desc: "How 'Is Hovering' decides the cursor is over an object. Point: the cursor's origin point must be inside the target's collision shape (mouse-like). Overlap: the cursor's own collision shape must overlap the target's.",
+    desc: "What counts as being over an object, for Is over object. Origin: only the cursor's origin, like a mouse pointer. Collision shape: any part of the cursor.",
     options: {
       initialValue: "point",
       items: [
-        { point:   "Point" },
-        { overlap: "Overlap" },
+        { point:   "Origin" },
+        { overlap: "Collision shape" },
       ],
     },
   },
@@ -146,14 +148,14 @@ export const properties = [
     type: PROPERTY_TYPE.COMBO,
     id:   "bounce",
     name: "Bounce",
-    desc: "Which surfaces the cursor reflects off (a lossless bounce, like the Bullet behavior) instead of stopping or sliding. Best with momentum (Set Velocity); held axis input into a wall overrides it.",
+    desc: "What the cursor bounces off, like the Bullet behavior. Give it a push with Set velocity to see it bounce.",
     options: {
       initialValue: "none",
       items: [
-        { none:        "None" },
-        { solids:      "Solids Only" },
-        { constraints: "Constraints Only" },
-        { both:        "Solids and Constraints" },
+        { none:        "Nothing" },
+        { solids:      "Solids" },
+        { constraints: "Edges" },
+        { both:        "Solids and edges" },
       ],
     },
   },
@@ -161,7 +163,7 @@ export const properties = [
     type: PROPERTY_TYPE.CHECK,
     id:   "enabled",
     name: "Enabled",
-    desc: "Whether the behavior is initially enabled or disabled.",
+    desc: "Whether the cursor is on at the start.",
     options: { initialValue: true },
   },
   // ── Added in 1.3 — appended so existing projects keep their property indices ──
@@ -169,11 +171,11 @@ export const properties = [
     type: PROPERTY_TYPE.COMBO,
     id:   "controlScheme",
     name: "Controls",
-    desc: "Which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves exactly like earlier versions. Every other option also binds Enter/Space (keyboard) and A (gamepad) to the \"interact\" input. Gamepad uses the left stick and the Gamepad object's dead zone.",
+    desc: "The keys or gamepad that move the cursor. Every choice except Arrow keys (move only) also presses the cursor's button with Enter, Space or gamepad A. Needs the Keyboard or Gamepad object in the project.",
     options: {
       initialValue: "arrows",
       items: [
-        { arrows:         "Arrow keys (classic)" },
+        { arrows:         "Arrow keys (move only)" },
         { gamepad:        "Gamepad" },
         { arrows_gamepad: "Arrow keys + Gamepad" },
         { wasd:           "WASD" },
@@ -185,8 +187,45 @@ export const properties = [
   {
     type: PROPERTY_TYPE.CHECK,
     id:   "autoHideOnPointer",
-    name: "Auto Hide On Pointer",
-    desc: "Hide the cursor when the player moves the real mouse or touches the screen, and show it again on the next cursor input. While hidden, UI addons such as ButtonKit ignore it.",
+    name: "Hide When Using Mouse",
+    desc: "Hide the cursor when the player moves the mouse or touches the screen, and show it again when they move the cursor.",
     options: { initialValue: false },
+  },
+  // ── Added in 1.4 — the defaults are how earlier versions always behaved ──
+  {
+    type: PROPERTY_TYPE.CHECK,
+    id:   "boundToLayout",
+    name: "Bound To Layout",
+    desc: "Keep the cursor inside the layout.",
+    options: { initialValue: true },
+  },
+  {
+    type: PROPERTY_TYPE.COMBO,
+    id:   "snapping",
+    name: "Snapping",
+    desc: "Snap to objects like a magnet. Pick the objects with the Add snap target action. Pull steers gently toward the nearest one, Snap jumps onto it.",
+    options: {
+      initialValue: "off",
+      items: [
+        { off:     "Off" },
+        { pull:    "Pull when near" },
+        { snap:    "Snap when near" },
+        { overlap: "Snap when touching" },
+      ],
+    },
+  },
+  {
+    type: PROPERTY_TYPE.FLOAT,
+    id:   "snapDistance",
+    name: "Snap Distance",
+    desc: "How near the cursor must be to a snap target, in pixels. Not used by Snap when touching.",
+    options: { initialValue: 120 },
+  },
+  {
+    type: PROPERTY_TYPE.FLOAT,
+    id:   "snapStrength",
+    name: "Snap Strength",
+    desc: "How strong the pull is, from 0 to 1.",
+    options: { initialValue: 0.5 },
   },
 ];

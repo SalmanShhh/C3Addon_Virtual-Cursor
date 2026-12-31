@@ -1,12 +1,12 @@
 export const config = {
-  listName: "Remove Homing Target",
-  displayText: "{my}: Remove {0} as homing target",
-  description: "Removes picked instances of an object from the homing targets list.",
+  listName: "Remove snap target",
+  displayText: "{my}: Remove {0} as snap target",
+  description: "Stop the cursor from snapping to these objects.",
   params: [
     {
       id: "object",
       name: "Object",
-      desc: "Object instances to remove from homing targets",
+      desc: "The objects to stop snapping to. All picked ones are removed.",
       type: "object",
     },
   ],

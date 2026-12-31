@@ -1,7 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Follow position with smoothing 0.
 export const config = {
-  listName: "Simulate Direct Mouse Position",
+  isDeprecated: true,
+  listName: "Simulate Direct Mouse Position (deprecated)",
   displayText: "{my}: Simulate direct mouse position ({0}, {1})",
-  description: "Instantly places the cursor at the given position, like a real mouse pointer. When called every tick (e.g. to follow the mouse or a touch point), it also updates the velocity so VelocityX/Y, Speed, MovingAngle and Is Moving reflect the movement.",
+  description: "Use Follow position with smoothing 0 instead.",
   params: [
     {
       id: "targetX",

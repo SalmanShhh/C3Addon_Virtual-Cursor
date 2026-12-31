@@ -1,6 +1,6 @@
 export const config = {
   returnType: "number",
-  description: "Returns the current vertical velocity in pixels per second.",
+  description: "The vertical speed, in pixels per second. Negative is up.",
   params: [],
 };
 

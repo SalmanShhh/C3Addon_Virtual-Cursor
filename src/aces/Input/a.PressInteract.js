@@ -1,9 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Simulate button.
 export const config = {
-  listName: "Press Interact",
+  isDeprecated: true,
+  listName: "Press Interact (deprecated)",
   displayText: "{my}: Press interact {0}",
-  description:
-    "Marks the named interact input as held and fires On Interact Pressed. " +
-    "Use a consistent ID string (e.g. \"interact\", \"fire\", \"jump\") to distinguish between multiple buttons.",
+  description: "Use Simulate button instead.",
   params: [
     {
       id: "interactId",

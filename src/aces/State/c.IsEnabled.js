@@ -1,7 +1,7 @@
 export const config = {
-  listName: "Is Enabled",
-  displayText: "{my}: Is enabled",
-  description: "True if the Virtual Cursor behavior is currently active.",
+  listName: "Is enabled",
+  displayText: "{my} Is enabled",
+  description: "True while the cursor is on.",
   params: [],
 };
 

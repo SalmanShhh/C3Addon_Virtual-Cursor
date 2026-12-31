@@ -1,7 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Set snapping.
 export const config = {
-  listName: "Set Homing Radius",
+  isDeprecated: true,
+  listName: "Set Homing Radius (deprecated)",
   displayText: "{my}: Set homing radius to {0}",
-  description: "Sets the homing detection radius in pixels.",
+  description: "Use Set snapping instead.",
   params: [
     {
       id: "radius",

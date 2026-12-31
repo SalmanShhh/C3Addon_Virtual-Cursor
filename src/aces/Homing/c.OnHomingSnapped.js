@@ -1,7 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by On snapped, which triggers once per snap instead of every tick.
 export const config = {
-  listName: "On Homing Snapped",
+  isDeprecated: true,
+  listName: "On Homing Snapped (deprecated)",
   displayText: "{my}: On Homing Snapped",
-  description: "Fires when the cursor teleports to a homing target in Snap mode.",
+  description: "Use On snapped instead. It triggers once per snap, not every tick.",
   isTrigger: true,
   params: [],
 };

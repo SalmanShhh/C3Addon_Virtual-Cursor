@@ -1,7 +1,7 @@
 export const config = {
-  listName: "Is Ignoring Input",
-  displayText: "{my}: Is ignoring input",
-  description: "True while movement input is being ignored (set via Set Ignoring Input).",
+  listName: "Is ignoring input",
+  displayText: "{my} Is ignoring input",
+  description: "True while the player's input is ignored.",
   isTrigger: false,
   isInvertible: true,
   params: [],

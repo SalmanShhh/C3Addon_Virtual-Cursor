@@ -1,6 +1,8 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by the object's own Y.
 export const config = {
+  isDeprecated: true,
   returnType: "number",
-  description: "Returns the current Y position of the cursor object.",
+  description: "Use the object's own Y instead.",
   params: [],
 };
 

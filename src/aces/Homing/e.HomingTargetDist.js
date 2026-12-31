@@ -1,6 +1,8 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by SnapTargetDistance.
 export const config = {
+  isDeprecated: true,
   returnType: "number",
-  description: "Returns distance to the nearest in-range homing target, or -1.",
+  description: "Use SnapTargetDistance instead.",
   params: [],
 };
 

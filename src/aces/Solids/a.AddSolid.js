@@ -1,12 +1,12 @@
 export const config = {
-  listName: "Add Solid",
+  listName: "Add solid",
   displayText: "{my}: Add {0} as solid",
-  description: "Registers picked instances as solids the cursor is pushed out of.",
+  description: "Make these objects block the cursor, without giving them the Solid behavior.",
   params: [
     {
       id: "object",
       name: "Object",
-      desc: "Object instances to add as solids",
+      desc: "The objects that block the cursor. All picked ones are added.",
       type: "object",
     },
   ],

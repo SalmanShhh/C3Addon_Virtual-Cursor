@@ -1,8 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Follow position.
 export const config = {
-  listName: "Set Position",
-  displayText: "{my}: Set position to ({0}, {1})",
-  description: "Deprecated — use 'Simulate Direct Mouse Position' instead. Instantly teleports the cursor to the given position (and updates velocity when called every tick). Kept so existing projects keep working.",
   isDeprecated: true,
+  listName: "Set Position (deprecated)",
+  displayText: "{my}: Set position to ({0}, {1})",
+  description: "Use Follow position instead.",
   params: [
     {
       id: "x",

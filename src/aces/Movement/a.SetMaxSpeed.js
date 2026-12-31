@@ -1,7 +1,7 @@
 export const config = {
-  listName: "Set Max Speed",
+  listName: "Set max speed",
   displayText: "{my}: Set max speed to {0}",
-  description: "Sets the maximum movement speed in pixels per second.",
+  description: "Set the fastest the cursor can move, in pixels per second.",
   params: [
     {
       id: "speed",

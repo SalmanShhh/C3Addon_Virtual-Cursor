@@ -1,6 +1,8 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work.
 export const config = {
+  isDeprecated: true,
   returnType: "number",
-  description: "Returns the UID of a registered homing target by index, or -1.",
+  description: "Kept for existing projects.",
   params: [
     {
       id: "index",

@@ -1,9 +1,9 @@
+// Deprecated in 1.4: hidden in the editor, kept so existing projects still work. Replaced by Set solid collisions.
 export const config = {
-  listName: "Set Allow Sliding",
+  isDeprecated: true,
+  listName: "Set Allow Sliding (deprecated)",
   displayText: "{my}: Set allow sliding to {0}",
-  description:
-    "When enabled, only the velocity component perpendicular to the collision wall is zeroed — " +
-    "the cursor slides along the surface. When disabled, all velocity is zeroed on any solid hit.",
+  description: "Use Set solid collisions instead.",
   params: [
     {
       id: "state",

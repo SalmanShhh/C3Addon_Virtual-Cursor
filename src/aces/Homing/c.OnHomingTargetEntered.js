@@ -1,7 +1,7 @@
 export const config = {
-  listName: "On Homing Target Entered",
-  displayText: "{my}: On Homing Target Entered",
-  description: "Fires when the cursor enters the homing radius of a target.",
+  listName: "On near snap target",
+  displayText: "{my} On near a snap target",
+  description: "Triggered when the cursor gets close enough to a snap target.",
   isTrigger: true,
   params: [],
 };

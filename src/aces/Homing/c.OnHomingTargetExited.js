@@ -1,7 +1,7 @@
 export const config = {
-  listName: "On Homing Target Exited",
-  displayText: "{my}: On Homing Target Exited",
-  description: "Fires when the cursor leaves the homing radius of all targets.",
+  listName: "On no longer near snap target",
+  displayText: "{my} On no longer near snap target",
+  description: "Triggered when the cursor is no longer close to any snap target.",
   isTrigger: true,
   params: [],
 };

@@ -1,17 +1,29 @@
 <img src="./src/icon.svg" width="100" /><br>
 # Virtual Cursor
-<i>Turns any world object into a controllable cursor with event-driven movement, Homing/Snapping magnet, solids, and interact input, that supports All Inputs e.g gamepad, touch, mouse, and keyboard.</i> <br>
-### Version 1.3.0.0
+<i>Turns any object into a cursor the player moves with a gamepad, keyboard, mouse or touch. Snaps to objects, stops at solids, stays in bounds and presses buttons.</i> <br>
+### Version 1.4.0.0
 
-[<img src="https://placehold.co/200x50/4493f8/FFF?text=Download&font=montserrat" width="200"/>](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/releases/download/salmanshh_virtual_cursor-1.3.0.0.c3addon/salmanshh_virtual_cursor-1.3.0.0.c3addon)
+[<img src="https://placehold.co/200x50/4493f8/FFF?text=Download&font=montserrat" width="200"/>](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/releases/download/salmanshh_virtual_cursor-1.4.0.0.c3addon/salmanshh_virtual_cursor-1.4.0.0.c3addon)
 <br>
 <sub> [See all releases](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/releases) </sub> <br>
 
-#### What's New in 1.3.0.0
-- **Added:** Controls property and Set controls action: Arrow keys (classic), Gamepad, Arrow keys + Gamepad, WASD, WASD + Gamepad, or all of them. Gamepad uses the left stick and the Gamepad object's dead zone. Every option except the classic one also binds Enter/Space and gamepad A to the "interact" input, and catches taps shorter than one frame.
-- **Added:** Auto Hide On Pointer property (off by default): hides the cursor when the player uses the real mouse or touches the screen, and shows it again on the next cursor input.
-- **Added:** Works with UIForge 1.2+ and ButtonKit 1.1+ automatically: while a cursor is switched on, UIForge leaves the stick, arrows and confirm to it and snaps it onto the focused button on D-pad/Tab moves; cursors on another layer click the right button.
-- **Changed:** Default Controls is now labelled Use Controls. It is the same property with the same meaning, and existing projects keep exactly the same arrow-key controls (Controls defaults to Arrow keys (classic)).
+#### What's New in 1.4.0.0
+- **Added:** - New examples: 12 small layouts, one for each feature.
+- **Added:** - Follow position: one action for the mouse, a touch or any object, with or without smoothing.
+- **Added:** - Simulate button: click, press or release the cursor's button.
+- **Added:** - Snapping, Snap distance and Snap strength properties, the Set snapping action, and On snapped, which triggers once per snap.
+- **Added:** - Set bounds, Set bounds to rectangle, Set bounds to object with a margin, and On hit edge for every kind of bounds. Bound to layout is now also a property.
+- **Added:** - Set solid collisions: slide, stop or go through.
+- **Added:** - CircleAngle, CircleDistance, CirclePull and CircleTurns for dials, joysticks and slingshots.
+- **Changed:** - A shorter list with plainer names: 65 actions, conditions and expressions instead of 87, sorted by what they are for.
+- **Changed:** - Replaced ones are hidden, and events that use them keep working. The guide lists what replaces what.
+- **Changed:** - A new guide, with 28 worked game examples and ideas for more than 30 genres.
+- **Changed:** - Set controls can now also turn the controls off.
+- **Fixed:** - Pushing straight into a wall no longer makes the cursor creep sideways. This went wrong on most sides of a wall.
+- **Fixed:** - The cursor now bounces off solids at the right angle.
+- **Fixed:** - Turning the controls off while a key is held now stops the cursor, instead of leaving it moving.
+- **Fixed:** - Strong snapping no longer traps keyboard and gamepad players: steering away from a target always works.
+- **Fixed:** - A partly tilted stick now moves the cursor at a matching speed, half a tilt at half speed. Before, it was far too slow, and slower still at high frame rates.
 
 <sub>[View full changelog](#changelog)</sub>
 
@@ -46,132 +58,173 @@ npm run dev
 | Description | Download |
 | --- | --- |
 | Virtual Cursor Example | [<img src="https://placehold.co/120x30/4493f8/FFF?text=Download&font=montserrat" width="120"/>](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/raw/refs/heads/main/examples/Virtual%20Cursor%20Example.c3p) |
+| Virtual Cursor Examples | [<img src="https://placehold.co/120x30/4493f8/FFF?text=Download&font=montserrat" width="120"/>](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/raw/refs/heads/main/examples/Virtual%20Cursor%20Examples.c3p) |
 
 ---
 ## Properties
 | Property Name | Description | Type |
 | --- | --- | --- |
-| Max Speed | Maximum cursor movement speed in pixels per second. | float |
-| Acceleration | Rate of acceleration toward max speed, in pixels per second squared. | float |
-| Deceleration | Rate of deceleration when axis input is zero, in pixels per second squared. | float |
-| Directions | Limits the axes the cursor can move along. Up & Down disables horizontal movement; Left & Right disables vertical movement; 4 Directions snaps to the dominant axis; 8 Directions allows full free movement. | combo |
-| Allow Sliding | When enabled, the cursor slides along solid obstacles rather than stopping on contact. When disabled, all velocity is zeroed on any solid hit. | check |
-| Use Controls | If enabled, the built-in controls chosen in Controls move the cursor (arrow keys by default). Otherwise, use the Simulate Control actions to drive movement from the event sheet. | check |
-| Hover Detection | How 'Is Hovering' decides the cursor is over an object. Point: the cursor's origin point must be inside the target's collision shape (mouse-like). Overlap: the cursor's own collision shape must overlap the target's. | combo |
-| Bounce | Which surfaces the cursor reflects off (a lossless bounce, like the Bullet behavior) instead of stopping or sliding. Best with momentum (Set Velocity); held axis input into a wall overrides it. | combo |
-| Enabled | Whether the behavior is initially enabled or disabled. | check |
-| Controls | Which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves exactly like earlier versions. Every other option also binds Enter/Space (keyboard) and A (gamepad) to the "interact" input. Gamepad uses the left stick and the Gamepad object's dead zone. | combo |
-| Auto Hide On Pointer | Hide the cursor when the player moves the real mouse or touches the screen, and show it again on the next cursor input. While hidden, UI addons such as ButtonKit ignore it. | check |
+| Max Speed | The fastest the cursor can move, in pixels per second. | float |
+| Acceleration | How quickly the cursor speeds up, in pixels per second per second. | float |
+| Deceleration | How quickly the cursor slows down when the player lets go, in pixels per second per second. | float |
+| Directions | The directions the cursor can move in. 8 Directions also moves freely with an analog stick. | combo |
+| Slide Along Solids | Slide along solids instead of stopping when touching them. | check |
+| Use Controls | Let the player move the cursor with the keys or gamepad chosen in Controls. Turn off to move it only with events. | check |
+| Hover Detection | What counts as being over an object, for Is over object. Origin: only the cursor's origin, like a mouse pointer. Collision shape: any part of the cursor. | combo |
+| Bounce | What the cursor bounces off, like the Bullet behavior. Give it a push with Set velocity to see it bounce. | combo |
+| Enabled | Whether the cursor is on at the start. | check |
+| Controls | The keys or gamepad that move the cursor. Every choice except Arrow keys (move only) also presses the cursor's button with Enter, Space or gamepad A. Needs the Keyboard or Gamepad object in the project. | combo |
+| Hide When Using Mouse | Hide the cursor when the player moves the mouse or touches the screen, and show it again when they move the cursor. | check |
+| Bound To Layout | Keep the cursor inside the layout. | check |
+| Snapping | Snap to objects like a magnet. Pick the objects with the Add snap target action. Pull steers gently toward the nearest one, Snap jumps onto it. | combo |
+| Snap Distance | How near the cursor must be to a snap target, in pixels. Not used by Snap when touching. | float |
+| Snap Strength | How strong the pull is, from 0 to 1. | float |
 
 
 ---
 ## Actions
 | Action | Description | Params
 | --- | --- | --- |
-| Add Homing Target | Registers picked instances as homing targets the cursor steers toward. | Object             *(object)* <br> |
-| Clear Homing Targets | Removes all homing targets and resets the in-range state. |  |
-| Remove Homing Target | Removes picked instances of an object from the homing targets list. | Object             *(object)* <br> |
-| Set Homing Enabled | Enables or disables the homing magnet system. | Enabled             *(boolean)* <br> |
-| Set Homing Mode | Steer pulls the cursor gently toward the nearest target within the radius; Snap locks it directly on the target within the radius; Snap on collision locks on only while the cursor overlaps the target's collision shape. | Mode             *(combo)* <br> |
-| Set Homing Radius | Sets the homing detection radius in pixels. | Radius             *(number)* <br> |
-| Set Homing Strength | Sets the pull strength used by Steer mode (0–1). Snap mode ignores this value. | Strength             *(number)* <br> |
-| Set Hover Mode | Chooses how 'Is Hovering' detects hover: Point (cursor's origin point inside the target's collision shape) or Overlap (the cursor's own collision shape overlaps the target's). | Mode             *(combo)* <br> |
-| Press Interact | Marks the named interact input as held and fires On Interact Pressed. Use a consistent ID string (e.g. "interact", "fire", "jump") to distinguish between multiple buttons. | ID             *(string)* <br> |
-| Release Interact | Clears the named interact input held state and fires On Interact Released. The ID must match the one used in Press Interact. | ID             *(string)* <br> |
-| Set Acceleration | Sets how fast the cursor speeds up when input is held, in px/s². | Acceleration             *(number)* <br> |
-| Set Deceleration | Sets how fast the cursor slows down when no input is held, in px/s². | Deceleration             *(number)* <br> |
-| Set Max Speed | Sets the maximum movement speed in pixels per second. | Max Speed             *(number)* <br> |
-| Set Position | Deprecated — use 'Simulate Direct Mouse Position' instead. Instantly teleports the cursor to the given position (and updates velocity when called every tick). Kept so existing projects keep working. | X             *(number)* <br>Y             *(number)* <br> |
-| Set Velocity | Directly sets the cursor velocity in pixels per second. | Velocity X             *(number)* <br>Velocity Y             *(number)* <br> |
-| Simulate Direct Mouse Position | Instantly places the cursor at the given position, like a real mouse pointer. When called every tick (e.g. to follow the mouse or a touch point), it also updates the velocity so VelocityX/Y, Speed, MovingAngle and Is Moving reflect the movement. | X             *(number)* <br>Y             *(number)* <br> |
-| Simulate Axis | Intended for analog sticks and virtual joysticks. | Axis X             *(number)* <br>Axis Y             *(number)* <br> |
-| Simulate Control | Moves the cursor in a direction this tick only. Must be called every tick it should remain held. | Direction             *(combo)* <br> |
-| Simulate Interact | Fires On Interact Pressed and On Interact Released for the given ID within the same frame. Does not set the held state. Use Press Interact + Release Interact separately when held state is needed. | ID             *(string)* <br> |
-| Simulate mouse | Smoothly moves the cursor toward a target position each tick. Unlike Simulate Direct Mouse Position, uses exponential velocity smoothing for a natural ease-in and ease-out with no sudden stops. Call every tick. | Target X             *(number)* <br>Target Y             *(number)* <br>Smoothing             *(number)* <br> |
-| Add Solid | Registers picked instances as solids the cursor is pushed out of. | Object             *(object)* <br> |
-| Clear Solids | Removes all explicit solids from the solids list. |  |
-| Remove Solid | Removes picked instances of an object from the solids list. | Object             *(object)* <br> |
-| Set Allow Sliding | When enabled, only the velocity component perpendicular to the collision wall is zeroed — the cursor slides along the surface. When disabled, all velocity is zeroed on any solid hit. | State             *(combo)* <br> |
-| Set Solid Collision | Enables or disables automatic solid collision for all Solid behavior instances. | Enabled             *(boolean)* <br> |
-| Clear Circular Constraint | Removes the circular constraint so the cursor moves freely again (the rectangular layout constraint, if any, still applies). |  |
-| Reset Circular Rotation | Zeroes the accumulated rotation (ConstraintRotation / ConstraintRevolutions). Call it when a spin challenge starts, or between the stages of a combination lock. |  |
-| Set Bounce | Chooses which surfaces the cursor reflects off (a lossless bounce, like the Bullet behavior) instead of stopping or sliding. Works on momentum (e.g. Set Velocity); held axis input into a wall overrides it. | Mode             *(combo)* <br> |
-| Set Circular Constraint | Confines the cursor to a ring band around a center point. Set Min = Max to lock it to a ring it can only spin around (dials, wheels); set Min = 0 to let it roam a disc and snap back at Max (slingshot pull, joystick). Call every tick with an object's X,Y to make the center follow it. | Center X             *(number)* <br>Center Y             *(number)* <br>Min Radius             *(number)* <br>Max Radius             *(number)* <br> |
-| Set Circular Constraint to Object | Confines the cursor to a ring band around the picked object, tracking its position automatically every tick. Set Min = Max to lock the cursor to a ring (dials, combination safes); set Min = 0 to let it roam a disc and snap back at Max (slingshots, joysticks). Read ConstraintObjectUID to pick the same object in events (e.g. rotate the dial, apply effects). | Object             *(object)* <br>Min Radius             *(number)* <br>Max Radius             *(number)* <br> |
-| Set Circular Return | Makes the cursor spring back to its rest position on the circular constraint when the player stops steering or dragging it. For a pull disc (Min radius 0) it snaps back to the center/origin (like an analog stick); for a ring or dial it returns to the given home angle (a self-centering steering wheel). Strength 0 disables it; higher is snappier. Requires an active circular constraint. | Strength             *(number)* <br>Home Angle             *(number)* <br> |
-| Set Constraint Bounds | Sets a custom constraint rectangle. Pass all zeros to reset to full layout bounds. | Left             *(number)* <br>Top             *(number)* <br>Right             *(number)* <br>Bottom             *(number)* <br> |
-| Set Constraint Bounds to Object | Confines the cursor to a rectangle centered on the picked object, tracking its position automatically every tick. Half Width and Half Height set how far the cursor can move from the object's center in each direction — e.g. 100, 75 creates a 200×150 rectangle. Read ConstraintBoundsObjectUID to pick the same object in events (e.g. apply effects to the correct panel). | Object             *(object)* <br>Half Width             *(number)* <br>Half Height             *(number)* <br> |
-| Set Constrain To Layout | Clamps cursor inside layout bounds and fires On Layout Edge Hit. | Enabled             *(boolean)* <br> |
-| Set controls | Choose which built-in controls move the cursor while Use Controls is on. Arrow keys (classic) behaves like earlier versions; every other option also binds Enter/Space and gamepad A to the "interact" input. | Controls             *(combo)* <br> |
-| Set default controls | Enable or disable the built-in controls (arrow keys unless the Controls property or Set controls chose otherwise). When disabled, use the Simulate Control action to drive movement from the event sheet. | Enabled             *(boolean)* <br> |
-| Set Direction Mode | Limits the axes the cursor can move along. Up & Down disables horizontal movement; Left & Right disables vertical movement; 4 Directions snaps to the dominant axis per tick; 8 Directions allows full free movement. | Mode             *(combo)* <br> |
-| Set Enabled | Enables or disables the Virtual Cursor behavior. | Enabled             *(boolean)* <br> |
-| Set Ignoring Input | When enabled, all movement input is ignored — arrow keys are not read and every Simulate action (Simulate Control / Axis / Mouse / Direct Mouse Position / Interact) does nothing. The cursor coasts to a stop while still ticking; direct drives like Set Position and Set Velocity still work. Use it to freeze input for cutscenes or menus. | State             *(combo)* <br> |
-| Set Position Control | Sets whether this behavior controls the object's position, or hands control to another system such as a Tween. Movement state is kept, so switching back resumes from the object's current position. | Controlled by             *(combo)* <br> |
+| Clear Circular Constraint (deprecated) | Use Set bounds instead. |  |
+| Reset circle turns | Set CircleTurns back to 0. |  |
+| Set bounds | Keep the cursor inside the layout, or let it go anywhere. Also removes a rectangle, object or circle set before. | Bounds             *(combo)* <br> |
+| Set bounds to object | Keep the cursor inside an object, such as a window or a map, also when it moves or changes size. Replaces the bounds set before. | Object             *(object)* <br>Margin             *(number)* <br> |
+| Set bounds to rectangle | Keep the cursor inside a rectangle. Replaces the bounds set before. | Left             *(number)* <br>Top             *(number)* <br>Right             *(number)* <br>Bottom             *(number)* <br> |
+| Set bounds to circle | Keep the cursor in a circle. Same min and max radius: it can only go around, like a dial. Min 0: it can move anywhere inside, like a joystick. | Center X             *(number)* <br>Center Y             *(number)* <br>Min Radius             *(number)* <br>Max Radius             *(number)* <br> |
+| Set bounds to circle around object | Keep the cursor in a circle around an object, also when it moves. Same min and max radius for a dial, min 0 for a joystick or slingshot. | Object             *(object)* <br>Min Radius             *(number)* <br>Max Radius             *(number)* <br> |
+| Set circle spring back | Make the cursor return to the center (or to an angle, on a dial) when the player lets go. Strength 0 turns it off. | Strength             *(number)* <br>Angle             *(number)* <br> |
+| Set Constraint Bounds (deprecated) | Use Set bounds to rectangle instead. | Left             *(number)* <br>Top             *(number)* <br>Right             *(number)* <br>Bottom             *(number)* <br> |
+| Set Constraint Bounds to Object (deprecated) | Use Set bounds to object instead. | Object             *(object)* <br>Half Width             *(number)* <br>Half Height             *(number)* <br> |
+| Set Constrain To Layout (deprecated) | Use Set bounds instead. | Enabled             *(boolean)* <br> |
+| Add snap target | Let the cursor snap to these objects (magnet, homing). Turn snapping on with the Snapping property or Set snapping. | Object             *(object)* <br> |
+| Remove all snap targets | Stop the cursor from snapping to every object added so far. |  |
+| Remove snap target | Stop the cursor from snapping to these objects. | Object             *(object)* <br> |
+| Set Homing Enabled (deprecated) | Use Set snapping instead. | Enabled             *(boolean)* <br> |
+| Set Homing Mode (deprecated) | Use Set snapping instead. | Mode             *(combo)* <br> |
+| Set Homing Radius (deprecated) | Use Set snapping instead. | Radius             *(number)* <br> |
+| Set Homing Strength (deprecated) | Use Set snapping instead. | Strength             *(number)* <br> |
+| Set snapping | Set how the cursor snaps to its snap targets, like a magnet. Add the objects with Add snap target. | Mode             *(combo)* <br>Distance             *(number)* <br>Strength             *(number)* <br> |
+| Set hover detection | Set whether Is over object checks the cursor's origin or its whole collision shape. | Mode             *(combo)* <br> |
+| Press Interact (deprecated) | Use Simulate button instead. | ID             *(string)* <br> |
+| Release Interact (deprecated) | Use Simulate button instead. | ID             *(string)* <br> |
+| Simulate button | Press the cursor's button from any input, such as a mouse click, a touch or a key. Buttons under the cursor react to it. | Button             *(string)* <br>State             *(combo)* <br> |
+| Set acceleration | Set how quickly the cursor speeds up, in pixels per second per second. | Acceleration             *(number)* <br> |
+| Set deceleration | Set how quickly the cursor slows down, in pixels per second per second. | Deceleration             *(number)* <br> |
+| Set directions | Set which directions the cursor can move in. | Directions             *(combo)* <br> |
+| Set max speed | Set the fastest the cursor can move, in pixels per second. | Max Speed             *(number)* <br> |
+| Set Position (deprecated) | Use Follow position instead. | X             *(number)* <br>Y             *(number)* <br> |
+| Set velocity | Push the cursor at a speed, in pixels per second on each axis. | Velocity X             *(number)* <br>Velocity Y             *(number)* <br> |
+| Follow position | Move the cursor to a position, such as the mouse, a touch or another object. Use it every tick to keep following. | X             *(number)* <br>Y             *(number)* <br>Smoothing             *(number)* <br> |
+| Simulate Direct Mouse Position (deprecated) | Use Follow position with smoothing 0 instead. | X             *(number)* <br>Y             *(number)* <br> |
+| Simulate joystick | Move the cursor with an analog stick or on-screen joystick. Use it every tick. For the Gamepad object, use its Axis expression divided by 100. | X             *(number)* <br>Y             *(number)* <br> |
+| Simulate control | Move the cursor in a direction. Use it every tick while your key or button is down. | Direction             *(combo)* <br> |
+| Simulate Interact (deprecated) | Use Simulate button instead. | ID             *(string)* <br> |
+| Simulate mouse (deprecated) | Use Follow position instead. | Target X             *(number)* <br>Target Y             *(number)* <br>Smoothing             *(number)* <br> |
+| Add solid | Make these objects block the cursor, without giving them the Solid behavior. | Object             *(object)* <br> |
+| Remove all solids | Let the cursor pass through every object added with Add solid. |  |
+| Remove solid | Let the cursor pass through objects added with Add solid. | Object             *(object)* <br> |
+| Set Allow Sliding (deprecated) | Use Set solid collisions instead. | State             *(combo)* <br> |
+| Set bounce | Set what the cursor bounces off. Give it a push with Set velocity to see it bounce. | Bounce off             *(combo)* <br> |
+| Set Solid Collision (deprecated) | Use Set solid collisions instead. | Enabled             *(boolean)* <br> |
+| Set solid collisions | Set what happens when the cursor touches an object with the Solid behavior. | Collisions             *(combo)* <br> |
+| Set controls (deprecated) | Use the new Set controls instead. It can also turn them off. | Controls             *(combo)* <br> |
+| Set default controls (deprecated) | Use Set controls instead. | Enabled             *(boolean)* <br> |
+| Set enabled | Turn the cursor on or off. While off it does not move and buttons ignore it. | Enabled             *(boolean)* <br> |
+| Set ignoring input | Ignore the player's input, for example in a cutscene. The cursor slows down and stops. | State             *(combo)* <br> |
+| Set controls | Choose which keys or gamepad move the cursor, or turn the built-in controls off. | Controls             *(combo)* <br> |
+| Set moved by | Let something else move the object for a while, such as a Tween, then give it back to the cursor. | Moved by             *(combo)* <br> |
 
 
 ---
 ## Conditions
 | Condition | Description | Params
 | --- | --- | --- |
-| Is In Homing Range | True when at least one homing target is within the homing radius. |  |
-| On Homing Snapped | Fires when the cursor teleports to a homing target in Snap mode. |  |
-| On Homing Target Entered | Fires when the cursor enters the homing radius of a target. |  |
-| On Homing Target Exited | Fires when the cursor leaves the homing radius of all targets. |  |
-| Is Hovering | True while the cursor is over an instance of the given object, using the current Hover Detection mode. When several overlap, the front-most (top-layered) one is chosen. Hidden instances and instances on hidden layers are ignored. Records that instance — read HoveredUID and use System → Pick by UID to act on that exact instance. Wrap in System → Trigger once while true for an 'on hover enter' event. | Object *(object)* <br> |
-| Is Interact Held | True while the named interact input is pressed and not yet released. Leave ID empty to check if any interact input is currently held. | ID *(string)* <br> |
-| On Interact Pressed | Fires when Press Interact is called for the given ID. Leave ID empty to fire for any interact press. | ID *(string)* <br> |
-| On Interact Released | Fires when Release Interact is called for the given ID. Leave ID empty to fire for any interact release. | ID *(string)* <br> |
-| Is Moving | True if the cursor has non-zero velocity. |  |
-| On Layout Edge Hit | Fires when the cursor hits the layout boundary while constrained. |  |
-| Is Blocked | True if the cursor was pushed out of a solid object this tick. |  |
-| On Solid Hit | Fires when the cursor collides with a solid object and is pushed out. |  |
-| Has Position Control | True if this behavior is currently controlling the object's position, as set by Set Position Control. Invert to run logic only while another system is moving the object. |  |
-| Is Circular Constraint Active | True while a circular constraint is set (via Set Circular Constraint). |  |
-| Is Enabled | True if the Virtual Cursor behavior is currently active. |  |
-| Is Ignoring Input | True while movement input is being ignored (set via Set Ignoring Input). |  |
-| On Bounce | Fires when the cursor reflects off a surface it is set to bounce on — a solid, a custom object, or a constraint edge. Fires once per tick. |  |
-| On Circular Edge Hit | Fires when the cursor first reaches the edge of the circular constraint. Outer = pushed out to Max radius (e.g. slingshot fully drawn); Inner = pulled in to Min radius. | Edge *(combo)* <br> |
+| Is Circular Constraint Active (deprecated) | Kept for existing projects. |  |
+| On Circular Edge Hit (deprecated) | Use On hit edge instead. | Edge *(combo)* <br> |
+| On hit edge | Triggered when the cursor reaches an edge of its bounds: the layout, a rectangle, an object or a circle. | Edge *(combo)* <br> |
+| On Layout Edge Hit (deprecated) | Use On hit edge instead. |  |
+| Is near snap target | True while a snap target is close enough to pull or snap the cursor. |  |
+| On Homing Snapped (deprecated) | Use On snapped instead. It triggers once per snap, not every tick. |  |
+| On near snap target | Triggered when the cursor gets close enough to a snap target. |  |
+| On no longer near snap target | Triggered when the cursor is no longer close to any snap target. |  |
+| On snapped | Triggered once when the cursor snaps onto a target. The SnapTargetUID expression tells you which one. |  |
+| Is over object | True while the cursor is over an object. Pick that one object with Pick by unique ID and the HoveredUID expression. | Object *(object)* <br> |
+| Is button down | True while the cursor's button is held down. Leave the name empty for any button. | Button *(string)* <br> |
+| On button pressed | Triggered when the cursor's button is pressed. Leave the name empty for any button. | Button *(string)* <br> |
+| On button released | Triggered when the cursor's button is released. Leave the name empty for any button. | Button *(string)* <br> |
+| Is moving | True while the cursor is moving. |  |
+| Is blocked by solid | True while a solid is blocking the cursor. |  |
+| On bounce | Triggered when the cursor bounces off a solid or an edge. |  |
+| On hit solid | Triggered when the cursor hits a solid. |  |
+| Is moved by cursor | True while Virtual Cursor moves the object. False after Set moved by gave it to other behaviors. |  |
+| Is enabled | True while the cursor is on. |  |
+| Is ignoring input | True while the player's input is ignored. |  |
 
 
 ---
 ## Expressions
 | Expression | Description | Return Type | Params
 | --- | --- | --- | --- |
-| CountHomingTargets | Returns the total number of registered homing targets. | number |  | 
-| GetHomingTargetUIDByIndex | Returns the UID of a registered homing target by index, or -1. | number | Index *(number)* <br> | 
-| HomingTargetDist | Returns distance to the nearest in-range homing target, or -1. | number |  | 
-| HomingTargetUID | Returns the UID of the nearest in-range homing target, or -1. | number |  | 
-| HoveredUID | Returns the UID of the front-most (top-layered) instance the cursor is hovering, as found by the most recent 'Is Hovering' check, or -1 if none. Use with System → Pick by UID to act on that instance (e.g. the item to highlight or grab). | number |  | 
-| Acceleration | Returns the current acceleration in pixels per second squared. | number |  | 
-| AxisX | Returns the current horizontal axis input value (-1 to 1). | number |  | 
-| AxisY | Returns the current vertical axis input value (-1 to 1). | number |  | 
-| CursorX | Returns the current X position of the cursor object. | number |  | 
-| CursorY | Returns the current Y position of the cursor object. | number |  | 
-| Deceleration | Returns the current deceleration in pixels per second squared. | number |  | 
-| MaxSpeed | Returns the current maximum movement speed in pixels per second. | number |  | 
-| MovingAngle | Returns the current movement angle in degrees based on the cursor's velocity vector. | number |  | 
-| Speed | Returns the cursor's current movement speed in pixels per second. | number |  | 
-| VelocityX | Returns the current horizontal velocity in pixels per second. | number |  | 
-| VelocityY | Returns the current vertical velocity in pixels per second. | number |  | 
-| CountSolids | Returns the total number of registered explicit solids. | number |  | 
-| SolidUID | Returns the UID of the last solid hit this tick, or -1. | number |  | 
-| BounceMode | Returns which Bounce type is active as a token: "none", "solids", "constraints", or "both" (solids and constraints). | string |  | 
-| ConstraintAngle | Angle in degrees (0–360) from the circular constraint's center to the cursor. The dial/spin angle. Returns 0 when no circular constraint is active. | number |  | 
-| ConstraintBound | Returns one edge of the active rectangular constraint region. Pass "left", "top", "right", or "bottom". Left and Top return 0, Right and Bottom return the layout size, when no custom bounds are set. | number | Side *(string)* <br> | 
-| ConstraintBoundsObjectUID | UID of the object set via Set Constraint Bounds to Object, or -1. Use with System → Pick by UID to act on it. | number |  | 
-| ConstraintCenter | Returns the X or Y position of the circular constraint's center. Pass "x" or "y". Returns 0 when no circular constraint is active. | number | Axis *(string)* <br> | 
-| ConstraintCircleObjectUID | UID of the object set via Set Circular Constraint to Object, or -1. Use with System → Pick by UID to act on it. | number |  | 
-| ConstraintDistance | Current distance in pixels from the circular constraint's center to the cursor. The pull / draw length. Returns 0 when no circular constraint is active. | number |  | 
-| ConstraintObjectUID | Shorthand: returns ConstraintCircleObjectUID if set, else ConstraintBoundsObjectUID, else -1. Use when only one object constraint is active at a time. | number |  | 
-| ConstraintPull | How far the cursor is drawn within the constraint band, normalized 0–1 (0 = at Min radius, 1 = at Max radius). Ideal for slingshot/joystick power. Returns 0 when inactive or Min equals Max. | number |  | 
-| ConstraintRadius | Returns the inner or outer radius of the active circular constraint. Pass "min" or "max". Returns 0 when no circular constraint is active. | number | Type *(string)* <br> | 
-| ConstraintRevolutions | Accumulated rotation expressed as full turns (ConstraintRotation / 360) — signed and fractional, e.g. 1.5 = one and a half turns one way, -3 = three turns the other. Ideal for 'spin N times to unlock' checks. Zero it with Reset Circular Rotation. | number |  | 
-| ConstraintRotation | Total accumulated rotation in degrees while a circular constraint is active — signed (one spin direction adds, the other subtracts) and unbounded, so a full turn reads 360, two turns 720. Use abs() if direction doesn't matter. Zero it with Reset Circular Rotation. | number |  | 
+| BoundsEdge | The position of one edge of the bounds. Use "left", "top", "right" or "bottom". | number | Edge *(string)* <br> | 
+| BoundsObjectUID | The unique ID of the object the cursor is kept in or around, or -1. Use it with Pick by unique ID. | number |  | 
+| CircleAngle | The angle from the center of the circle to the cursor, from 0 to 360. Use it to rotate a dial. 0 without a circle. | number |  | 
+| CircleDistance | The distance from the center of the circle to the cursor, in pixels. 0 without a circle. | number |  | 
+| CirclePull | How far the cursor is pulled out, from 0 (min radius) to 1 (max radius). Use it for the power of a slingshot or a joystick. | number |  | 
+| CircleTurns | How many turns the cursor made around the circle, such as 1.5. Clockwise adds, counterclockwise subtracts. | number |  | 
+| ConstraintAngle | Use CircleAngle instead. | number |  | 
+| ConstraintBound | Use BoundsEdge instead. | number | Side *(string)* <br> | 
+| ConstraintBoundsObjectUID | Use BoundsObjectUID instead. | number |  | 
+| ConstraintCenter | Kept for existing projects. | number | Axis *(string)* <br> | 
+| ConstraintCircleObjectUID | Use BoundsObjectUID instead. | number |  | 
+| ConstraintDistance | Use CircleDistance instead. | number |  | 
+| ConstraintObjectUID | Use BoundsObjectUID instead. | number |  | 
+| ConstraintPull | Use CirclePull instead. | number |  | 
+| ConstraintRadius | Kept for existing projects. | number | Type *(string)* <br> | 
+| ConstraintRevolutions | Use CircleTurns instead. | number |  | 
+| ConstraintRotation | Use CircleTurns, times 360 for degrees instead. | number |  | 
+| CountHomingTargets | Kept for existing projects. | number |  | 
+| GetHomingTargetUIDByIndex | Kept for existing projects. | number | Index *(number)* <br> | 
+| HomingTargetDist | Use SnapTargetDistance instead. | number |  | 
+| HomingTargetUID | Use SnapTargetUID instead. | number |  | 
+| SnapTargetDistance | The distance to the nearest snap target in reach, in pixels, or -1. | number |  | 
+| SnapTargetUID | The unique ID of the nearest snap target in reach, or -1. Use it with Pick by unique ID. | number |  | 
+| HoveredUID | The unique ID of the object found by the last Is over object, or -1. Use it with Pick by unique ID. | number |  | 
+| Acceleration | The acceleration, in pixels per second per second. | number |  | 
+| AxisX | The horizontal input of the built-in controls, from -1 (left) to 1 (right). | number |  | 
+| AxisY | The vertical input of the built-in controls, from -1 (up) to 1 (down). | number |  | 
+| CursorX | Use the object's own X instead. | number |  | 
+| CursorY | Use the object's own Y instead. | number |  | 
+| Deceleration | The deceleration, in pixels per second per second. | number |  | 
+| MaxSpeed | The maximum speed, in pixels per second. | number |  | 
+| MovingAngle | The angle the cursor is moving at, in degrees. | number |  | 
+| Speed | The cursor's current speed, in pixels per second. | number |  | 
+| VelocityX | The horizontal speed, in pixels per second. Negative is left. | number |  | 
+| VelocityY | The vertical speed, in pixels per second. Negative is up. | number |  | 
+| BounceMode | Kept for existing projects. | string |  | 
+| CountSolids | Kept for existing projects. | number |  | 
+| SolidUID | The unique ID of the solid blocking the cursor, or -1. | number |  | 
 
 
 ---
 ## Changelog
+
+**1.4.0.0**
+- **Added:** - New examples: 12 small layouts, one for each feature.
+- **Added:** - Follow position: one action for the mouse, a touch or any object, with or without smoothing.
+- **Added:** - Simulate button: click, press or release the cursor's button.
+- **Added:** - Snapping, Snap distance and Snap strength properties, the Set snapping action, and On snapped, which triggers once per snap.
+- **Added:** - Set bounds, Set bounds to rectangle, Set bounds to object with a margin, and On hit edge for every kind of bounds. Bound to layout is now also a property.
+- **Added:** - Set solid collisions: slide, stop or go through.
+- **Added:** - CircleAngle, CircleDistance, CirclePull and CircleTurns for dials, joysticks and slingshots.
+- **Changed:** - A shorter list with plainer names: 65 actions, conditions and expressions instead of 87, sorted by what they are for.
+- **Changed:** - Replaced ones are hidden, and events that use them keep working. The guide lists what replaces what.
+- **Changed:** - A new guide, with 28 worked game examples and ideas for more than 30 genres.
+- **Changed:** - Set controls can now also turn the controls off.
+- **Fixed:** - Pushing straight into a wall no longer makes the cursor creep sideways. This went wrong on most sides of a wall.
+- **Fixed:** - The cursor now bounces off solids at the right angle.
+- **Fixed:** - Turning the controls off while a key is held now stops the cursor, instead of leaving it moving.
+- **Fixed:** - Strong snapping no longer traps keyboard and gamepad players: steering away from a target always works.
+- **Fixed:** - A partly tilted stick now moves the cursor at a matching speed, half a tilt at half speed. Before, it was far too slow, and slower still at high frame rates.
 
 **1.3.0.0**
 - **Added:** Controls property and Set controls action: Arrow keys (classic), Gamepad, Arrow keys + Gamepad, WASD, WASD + Gamepad, or all of them. Gamepad uses the left stick and the Gamepad object's dead zone. Every option except the classic one also binds Enter/Space and gamepad A to the "interact" input, and catches taps shorter than one frame.

@@ -1,7 +1,7 @@
 export const config = {
-  listName: "Set Enabled",
+  listName: "Set enabled",
   displayText: "{my}: Set enabled {0}",
-  description: "Enables or disables the Virtual Cursor behavior.",
+  description: "Turn the cursor on or off. While off it does not move and buttons ignore it.",
   params: [
     {
       id: "enabled",

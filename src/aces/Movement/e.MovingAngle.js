@@ -1,6 +1,6 @@
 export const config = {
   returnType: "number",
-  description: "Returns the current movement angle in degrees based on the cursor's velocity vector.",
+  description: "The angle the cursor is moving at, in degrees.",
   params: [],
 };
 

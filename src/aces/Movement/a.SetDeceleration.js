@@ -1,7 +1,7 @@
 export const config = {
-  listName: "Set Deceleration",
+  listName: "Set deceleration",
   displayText: "{my}: Set deceleration to {0}",
-  description: "Sets how fast the cursor slows down when no input is held, in px/s².",
+  description: "Set how quickly the cursor slows down, in pixels per second per second.",
   params: [
     {
       id: "rate",

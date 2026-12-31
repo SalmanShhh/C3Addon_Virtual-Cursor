@@ -1,6 +1,6 @@
 export const config = {
   returnType: "number",
-  description: "Returns the current horizontal axis input value (-1 to 1).",
+  description: "The horizontal input of the built-in controls, from -1 (left) to 1 (right).",
   params: [],
 };
 

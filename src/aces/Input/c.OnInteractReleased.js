@@ -1,15 +1,13 @@
 export const config = {
-  listName: "On Interact Released",
-  displayText: "{my}: On interact {0} released",
-  description:
-    "Fires when Release Interact is called for the given ID. " +
-    "Leave ID empty to fire for any interact release.",
+  listName: "On button released",
+  displayText: "{my} On button {0} released",
+  description: "Triggered when the cursor's button is released. Leave the name empty for any button.",
   isTrigger: true,
   params: [
     {
       id: "interactId",
-      name: "ID",
-      desc: "Interact input identifier to filter on, or leave empty to match any",
+      name: "Button",
+      desc: "Name of the button. The built-in controls use \"interact\". Empty = any button.",
       type: "string",
       autocompleteId: "salmanshh_virtual_cursor_interact_ids",
       initialValue: '""',

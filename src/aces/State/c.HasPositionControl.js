@@ -1,9 +1,7 @@
 export const config = {
-  listName: "Has Position Control",
-  displayText: "{my}: Has position control",
-  description:
-    "True if this behavior is currently controlling the object's position, as set by Set Position Control. " +
-    "Invert to run logic only while another system is moving the object.",
+  listName: "Is moved by cursor",
+  displayText: "{my} Is moved by the cursor",
+  description: "True while Virtual Cursor moves the object. False after Set moved by gave it to other behaviors.",
   isTrigger: false,
   isInvertible: true,
   params: [],

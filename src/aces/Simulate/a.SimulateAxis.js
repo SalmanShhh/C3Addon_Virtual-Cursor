@@ -1,19 +1,19 @@
 export const config = {
-  listName: "Simulate Axis",
-  displayText: "{my}: Simulate axis ({0}, {1})",
-  description: "Intended for analog sticks and virtual joysticks.",
+  listName: "Simulate joystick",
+  displayText: "{my}: Simulate joystick ({0}, {1})",
+  description: "Move the cursor with an analog stick or on-screen joystick. Use it every tick. For the Gamepad object, use its Axis expression divided by 100.",
   params: [
     {
       id: "x",
-      name: "Axis X",
-      desc: "Horizontal axis value. Typical range -1 to 1; values outside are normalised down to unit length.",
+      name: "X",
+      desc: "From -1 (left) to 1 (right), for example Gamepad.Axis(0, 0) / 100.",
       type: "number",
       initialValue: "0",
     },
     {
       id: "y",
-      name: "Axis Y",
-      desc: "Vertical axis value. Typical range -1 to 1; values outside are normalised down to unit length.",
+      name: "Y",
+      desc: "From -1 (up) to 1 (down), for example Gamepad.Axis(0, 1) / 100.",
       type: "number",
       initialValue: "0",
     },

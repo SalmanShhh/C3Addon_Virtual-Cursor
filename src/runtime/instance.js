@@ -5,6 +5,24 @@ const HOMING_MODE_STEER = 0;
 const HOMING_MODE_SNAP = 1;
 const HOMING_MODE_SNAP_COLLISION = 2; // snap, but detect by collision overlap not radius
 
+// Steering away from a snap target always works, however strong the pull is: the pull takes
+// at most this part of the speed the input adds, until the cursor leaves at ESCAPE_SPEED.
+const ESCAPE_PULL  = 2 / 3;
+const ESCAPE_SPEED = 1 / 4; // of max speed
+
+// On hit edge: which edge was hit. Matches the condition's combo (0 = any).
+const EDGE_LEFT         = 1;
+const EDGE_RIGHT        = 2;
+const EDGE_TOP          = 3;
+const EDGE_BOTTOM       = 4;
+const EDGE_CIRCLE_OUTER = 5;
+const EDGE_CIRCLE_INNER = 6;
+
+// What Follow position did this tick, so snapping knows whether to hold the cursor.
+const FOLLOW_NONE    = 0; // not used
+const FOLLOW_FREE    = 1; // following a position, not snapped
+const FOLLOW_SNAPPED = 2; // the followed position is within reach of a snap target
+
 const HOVER_MODE_POINT   = 0; // hover when the cursor's origin point is inside the target shape
 const HOVER_MODE_OVERLAP = 1; // hover when the cursor and target collision shapes overlap
 
@@ -185,18 +203,26 @@ export default function (parentClass) {
       // Used as the filter value inside OnInteractPressed / OnInteractReleased.
       this._lastInteractPressedId  = "";
       this._lastInteractReleasedId = "";
+      // Map<id: string, ticks left> for Simulate button's Click, see _releaseClicks().
+      this._clickTicks             = new Map();
 
       // ── Homing ────────────────────────────────────────────────────────────
       // Homing steers (or snaps) the cursor toward the nearest registered
       // target within _homingRadius.  Off by default.
       this._homingEnabled  = false;
       this._homingTargets  = new Set(); // Set<UID> — instances to home toward
-      this._homingRadius   = 120;       // px — only targets within this distance are considered
-      this._homingStrength = 0.5;       // 0–1 pull strength used by Steer mode
+      this._homingRadius   = properties[13] ?? 120; // px — only targets within this distance are considered
+      this._homingStrength = Math.max(0, Math.min(1, properties[14] ?? 0.5)); // 0–1 pull strength used by Steer mode
       // 0 = Steer (pull), 1 = Snap (lock), 2 = Snap on collision overlap.
       this._homingMode     = HOMING_MODE_STEER;
+      this._setSnapMode(properties[12] ?? 0); // COMBO: 0=Off, 1=Pull, 2=Snap when near, 3=Snap when touching
+      this._snappedUID     = -1;          // target the cursor is snapped onto, or -1 (drives On snapped)
+      this._followPending  = FOLLOW_NONE; // set by Follow position, consumed by the next _tick()
+      this._followThisTick = FOLLOW_NONE;
       this._homingHandledThisTick  = false;
       this._hadAxisInputThisTick   = false; // true when axis input drove the cursor this tick
+      this._inputX = 0;                     // that input, after the direction mode
+      this._inputY = 0;
 
       // Read-only state exposed via expressions
       this._nearestHomingUID  = -1;     // UID of closest in-range target, or -1
@@ -233,12 +259,17 @@ export default function (parentClass) {
       // ── Layout constraint ─────────────────────────────────────────────────
       // When enabled, the cursor is clamped inside _constraintBounds each tick.
       // _constraintBounds=null means use the full layout dimensions.
-      this._constrainToLayout     = true;
+      this._constrainToLayout     = !!(properties[11] ?? true); // boolean CHECK (Bound to layout)
       this._atLayoutEdge          = false; // Edge-hit trigger fires only on transition false→true
       this._constraintBounds      = null;  // null | { left, top, right, bottom }
       this._constraintBoundsUID   = -1;    // UID of tracked anchor object, or -1 for raw coords
       this._constraintBoundsHalfW = 0;     // half-extents stored so tracking never drifts
       this._constraintBoundsHalfH = 0;
+      this._constraintBoundsMargin = null; // number = fit the anchor's bounding box minus this margin
+      this._edgeX                 = 0;     // EDGE_* touched on each axis (drives On hit edge)
+      this._edgeY                 = 0;
+      this._hitEdge               = 0;     // EDGE_* the running On hit edge trigger is about
+      this._boundsAppliedByFollow = false; // Follow position already clamped the cursor this frame
 
       // ── Circular constraint ───────────────────────────────────────────────
       // Optional: confines the cursor to a ring band (annulus) around a center
@@ -494,6 +525,111 @@ export default function (parentClass) {
       }
     }
 
+    // Turns the built-in controls on or off. Off also lets go of whatever they were holding,
+    // so the cursor can't keep moving when they are turned off while a key is down.
+    _setDefaultControls(on) {
+      this._defaultControls = !!on;
+      if (on) return;
+      this._axisX = 0;
+      this._axisY = 0;
+      this._setControlInteract(false);
+    }
+
+    // Simulate button. Combo: 0 = Click, 1 = Press, 2 = Release. Press and Release only act on
+    // a change, so they can run every tick.
+    _simulateButton(id, state) {
+      if (state !== 2 && this._ignoringInput) return;
+      const held = this._interactStates.get(id) === true;
+      this._clickTicks.delete(id);
+      if (state === 0) {
+        if (held) this._setButton(id, false);
+        // UI addons read the held state in their own tick, which can run before or after ours:
+        // staying down until our second tick from now lets all of them see the click.
+        this._clickTicks.set(id, 2);
+        this._setButton(id, true);
+      } else if (state === 1) {
+        if (!held) this._setButton(id, true);
+      } else if (held) {
+        this._setButton(id, false);
+      }
+    }
+
+    _setButton(id, down) {
+      this._interactStates.set(id, down);
+      if (down) {
+        this._lastInteractPressedId = id;
+        this._trigger("OnInteractPressed");
+      } else {
+        this._lastInteractReleasedId = id;
+        this._trigger("OnInteractReleased");
+      }
+    }
+
+    _releaseClicks() {
+      for (const [id, ticks] of [...this._clickTicks]) {
+        if (ticks > 1) {
+          this._clickTicks.set(id, ticks - 1);
+        } else {
+          this._clickTicks.delete(id);
+          this._setButton(id, false);
+        }
+      }
+    }
+
+    // Follow position. Without smoothing the cursor is placed at once and clamped to its bounds
+    // straight away, so it is never drawn outside them. With smoothing _tick() moves it there.
+    _followPosition(x, y, smoothing) {
+      if (this._ignoringInput || !this._enabled || !this._ownsPosition) return;
+      const inst = this.instance;
+
+      // Snap by where the player points, not by where the cursor is: that lets a snapped
+      // cursor go again as soon as the followed position leaves the target.
+      this._followPending = FOLLOW_FREE;
+      if (this._homingEnabled) {
+        const fromX = inst.x;
+        const fromY = inst.y;
+        inst.x = x;
+        inst.y = y;
+        const target = this._findNearestHomingTarget();
+        inst.x = fromX;
+        inst.y = fromY;
+        if (target && this._homingMode === HOMING_MODE_STEER) {
+          // Pull: lean toward the target, more the closer it gets.
+          const pull = this._homingStrength * Math.max(0, 1 - target.dist / (this._homingRadius || 1));
+          x += (target.inst.x - x) * pull;
+          y += (target.inst.y - y) * pull;
+        } else if (target) {
+          x = target.inst.x;
+          y = target.inst.y;
+          this._followPending = FOLLOW_SNAPPED;
+        }
+      }
+
+      const amount = Math.max(0, Math.min(1, Number(smoothing) || 0));
+      if (amount > 0) {
+        this._mouseTargetX   = x;
+        this._mouseTargetY   = y;
+        this._mouseSmoothing = 1 - amount * 0.98; // 1 = instant there, so never reach 0 (frozen)
+        this._hasMouseTarget = true;
+        return;
+      }
+
+      // Bring a point far outside the circle close to its rim first, or it would count as
+      // hitting layout edges the cursor never gets near.
+      const cc   = this._circularConstraint;
+      const dist = cc ? Math.hypot(x - cc.cx, y - cc.cy) : 0;
+      if (cc && dist > cc.maxRadius + 1) {
+        x = cc.cx + ((x - cc.cx) / dist) * (cc.maxRadius + 1);
+        y = cc.cy + ((y - cc.cy) / dist) * (cc.maxRadius + 1);
+      }
+      inst.x = x;
+      inst.y = y;
+      this._applyLayoutConstraint();
+      this._applyCircularConstraint();
+      this._boundsAppliedByFollow = true;
+      this._setPosition(inst.x, inst.y);
+    }
+
     _getGamepadState() {
       if (!this._gamepadType) {
         const objects = this.runtime.objects;
@@ -571,6 +707,12 @@ export default function (parentClass) {
      * Order: velocity → homing → move → solid collision → layout clamp
      */
     _tick() {
+      this._releaseClicks();
+      this._followThisTick = this._followPending;
+      this._followPending  = FOLLOW_NONE;
+      const boundsApplied  = this._boundsAppliedByFollow;
+      this._boundsAppliedByFollow = false;
+
       // Roll the per-tick Set Position flag so _setPosition() can tell continuous
       // driving (called again this frame) from a one-off teleport. Done before
       // the enabled check so the flag stays consistent even while disabled.
@@ -677,17 +819,20 @@ export default function (parentClass) {
         // Direction snaps instantly to input (no old-direction drift when turning),
         // but speed magnitude ramps up via acceleration and bleeds off via
         // deceleration.
-        // Clamp diagonal input to unit length so diagonals aren't faster
         const axisLen = Math.hypot(axisX, axisY);
-        const normX = axisLen > 1 ? axisX / axisLen : axisX;
-        const normY = axisLen > 1 ? axisY / axisLen : axisY;
+
+        // How far a stick is tilted sets the speed: half tilt is half of maxSpeed.
+        // Capped at 1 so diagonals aren't faster.
+        const targetSpeed = this._maxSpeed * Math.min(1, axisLen);
 
         // Carry current speed into the new direction (instant direction snap),
-        // then accelerate that speed toward maxSpeed
-        const curSpeed = Math.hypot(this._velX, this._velY);
-        const newSpeed = Math.min(curSpeed + this._acceleration * dt, this._maxSpeed);
-        this._velX = normX * newSpeed;
-        this._velY = normY * newSpeed;
+        // then speed up or slow down to the target speed
+        const curSpeed = Math.min(Math.hypot(this._velX, this._velY), this._maxSpeed);
+        const newSpeed = curSpeed < targetSpeed
+          ? Math.min(curSpeed + this._acceleration * dt, targetSpeed)
+          : Math.max(curSpeed - this._deceleration * dt, targetSpeed);
+        this._velX = (axisX / axisLen) * newSpeed;
+        this._velY = (axisY / axisLen) * newSpeed;
       } else if (this._circularReturnStrength > 0 && this._circularConstraint && !this._ignoringInput) {
         // No input, and circular return is on — ease the cursor back to its rest
         // position on the constraint (the center/origin for a disc, the home
@@ -719,6 +864,8 @@ export default function (parentClass) {
       // this tick.  Used by snap mode to yield when the player is steering.
       // axisX/axisY are local variables computed after direction mode is applied.
       this._hadAxisInputThisTick = (axisX !== 0 || axisY !== 0);
+      this._inputX = axisX;
+      this._inputY = axisY;
 
       // Steer and radius-Snap work through velocity here, before the move.
       // Snap-on-collision is deferred to _tick2() (post-event sheet) so it has
@@ -726,7 +873,7 @@ export default function (parentClass) {
       // writing position directly (e.g. pointer-lock Mouse.MovementX/Y).
       if (this._homingMode !== HOMING_MODE_SNAP_COLLISION) {
         const prevInRange = this._inHomingRange;
-        this._updateHoming(prevInRange);
+        this._updateHoming(prevInRange, this._followThisTick);
       }
 
       // ── 3+4. Move and resolve solids with sliding ─────────────────────────
@@ -742,8 +889,11 @@ export default function (parentClass) {
       // ── 5. Boundary clamping ──────────────────────────────────────────────
       // Rectangular first, then the circular ring band so the circle has the
       // final say on position when both constraints are active.
-      this._applyLayoutConstraint();
-      this._applyCircularConstraint();
+      // Skipped when Follow position already did it, so On hit edge doesn't trigger every tick.
+      if (!boundsApplied) {
+        this._applyLayoutConstraint();
+        this._applyCircularConstraint();
+      }
 
       // Fire once per tick if any surface actually reflected the cursor.
       if (this._bouncedThisTick) this._trigger("OnBounce");
@@ -791,7 +941,7 @@ export default function (parentClass) {
       if (this._homingMode !== HOMING_MODE_SNAP_COLLISION) return;
 
       const prevInRange = this._inHomingRange;
-      this._updateHoming(prevInRange);
+      this._updateHoming(prevInRange, this._followPending);
     }
 
     /**
@@ -935,8 +1085,17 @@ export default function (parentClass) {
       };
     }
 
-    _updateHoming(prevInRange) {
+    // Combo: 0 = Off, 1 = Pull when near, 2 = Snap when near, 3 = Snap when touching.
+    _setSnapMode(mode) {
+      this._homingEnabled = mode > 0;
+      if (mode > 0) this._homingMode = mode - 1; // HOMING_MODE_*
+    }
+
+    // `follow` (FOLLOW_*) is what Follow position did for this step.
+    _updateHoming(prevInRange, follow = FOLLOW_NONE) {
       const target = this._findNearestHomingTarget();
+      const prevSnappedUID = this._snappedUID;
+      this._snappedUID = -1;
 
       if (!target) {
         this._inHomingRange    = false;
@@ -958,6 +1117,9 @@ export default function (parentClass) {
 
       this._homingHandledThisTick = true;
 
+      // Follow position already pulled the point it follows, or that point left the target.
+      if (follow === FOLLOW_FREE) return;
+
       const dx   = target.inst.x - this.instance.x;
       const dy   = target.inst.y - this.instance.y;
       const dist = Math.max(target.dist, 0.001);
@@ -971,8 +1133,11 @@ export default function (parentClass) {
           // re-engages naturally the moment directional input stops, but does
           // not override the player's intentional movement.
           const pullAcc = this._maxSpeed * this._homingStrength * 4;
+          const beforeX = this._velX;
+          const beforeY = this._velY;
           this._velX += dirX * pullAcc * dt;
           this._velY += dirY * pullAcc * dt;
+          this._letInputEscape(beforeX, beforeY, dt);
           const spd = Math.hypot(this._velX, this._velY);
           if (spd > this._maxSpeed) {
             const s = this._maxSpeed / spd;
@@ -990,7 +1155,9 @@ export default function (parentClass) {
           this._velY = 0;
           this._reportVelX = 0;
           this._reportVelY = 0;
-          this._trigger("OnHomingSnapped");
+          this._snappedUID = target.uid;
+          this._trigger("OnHomingSnapped"); // every tick, as in earlier versions
+          if (prevSnappedUID !== target.uid) this._trigger("OnSnapped");
         }
       } else {
         // STEER mode: continuous seek force that works at any speed, including
@@ -1015,8 +1182,11 @@ export default function (parentClass) {
         const desiredVY = dirY * this._maxSpeed * this._homingStrength;
         const blendRate = this._homingStrength * 6;
         const t = Math.min(1, blendRate * dt);
+        const beforeX = this._velX;
+        const beforeY = this._velY;
         this._velX += (desiredVX - this._velX) * t;
         this._velY += (desiredVY - this._velY) * t;
+        if (this._hadAxisInputThisTick) this._letInputEscape(beforeX, beforeY, dt);
 
         const newSpeed = Math.hypot(this._velX, this._velY);
         if (newSpeed > this._maxSpeed) {
@@ -1024,6 +1194,25 @@ export default function (parentClass) {
           this._velX *= scale;
           this._velY *= scale;
         }
+      }
+    }
+
+    // Gives back what a snap target's pull took too much of, along the direction of the input.
+    // beforeX/Y is the velocity before the pull.
+    _letInputEscape(beforeX, beforeY, dt) {
+      const length = Math.hypot(this._inputX, this._inputY);
+      const dirX   = this._inputX / length;
+      const dirY   = this._inputY / length;
+      const tilt   = Math.min(1, length);
+      const before = beforeX * dirX + beforeY * dirY;
+      const after  = this._velX * dirX + this._velY * dirY;
+      const least  = Math.min(
+        this._maxSpeed * ESCAPE_SPEED * tilt,
+        before - ESCAPE_PULL * Math.min(this._acceleration * dt, Math.max(0, before)),
+      );
+      if (after < least) {
+        this._velX += dirX * (least - after);
+        this._velY += dirY * (least - after);
       }
     }
 
@@ -1054,10 +1243,9 @@ export default function (parentClass) {
      * pushes the cursor past the real contact edge, and lets it rest on that
      * edge instead of jittering across it.
      *
-     * Probes outward in a ring; for each direction it records the smallest
-     * distance that clears the overlap, and returns the globally smallest as the
-     * push-out vector.  Sub-stepping keeps penetration shallow, so the exit is
-     * found in the first ring or two and this stays cheap.
+     * Probes outward ring by ring and stops at the first ring with a way out.
+     * Sub-stepping keeps penetration shallow, so that is the first ring or two
+     * and this stays cheap.
      * @param {object} hit - the overlapping blocker instance
      * @returns {{nx:number, ny:number, dist:number}|null}
      */
@@ -1070,32 +1258,36 @@ export default function (parentClass) {
       const stepPx  = Math.max(0.5, Math.min(inst.width, inst.height) * 0.1);
       const maxStep = Math.max(inst.width, inst.height) + stepPx;
 
-      let bestDist = Infinity;
-      let bestNX = 0;
-      let bestNY = 0;
+      const clears = (nx, ny, d) => {
+        inst.x = ox + nx * d;
+        inst.y = oy + ny * d;
+        return !inst.testOverlap(hit);
+      };
 
-      for (let s = 0; s < SAMPLES; s++) {
-        const ang = (s / SAMPLES) * 2 * Math.PI;
-        const nx  = Math.cos(ang);
-        const ny  = Math.sin(ang);
-        // Stop early once we pass the best exit found so far (d < bestDist).
-        for (let d = stepPx; d <= maxStep && d < bestDist; d += stepPx) {
-          inst.x = ox + nx * d;
-          inst.y = oy + ny * d;
-          if (!inst.testOverlap(hit)) {
-            bestDist = d;
-            bestNX   = nx;
-            bestNY   = ny;
-            break;
-          }
+      let exit = null;
+      for (let d = stepPx; d <= maxStep && !exit; d += stepPx) {
+        let sumX = 0;
+        let sumY = 0;
+        for (let s = 0; s < SAMPLES; s++) {
+          const ang = (s / SAMPLES) * 2 * Math.PI;
+          const nx  = Math.cos(ang);
+          const ny  = Math.sin(ang);
+          if (!clears(nx, ny, d)) continue;
+          exit ??= { nx, ny, dist: d };
+          sumX += nx;
+          sumY += ny;
+        }
+        // Several directions clear a wall at the same distance; their middle points straight
+        // away from it. Opposite directions (a very thin solid) cancel out, so keep the first.
+        const len = Math.hypot(sumX, sumY);
+        if (len > 0.01 && clears(sumX / len, sumY / len, d)) {
+          exit = { nx: sumX / len, ny: sumY / len, dist: d };
         }
       }
 
       inst.x = ox;
       inst.y = oy;
-
-      if (!Number.isFinite(bestDist)) return null;
-      return { nx: bestNX, ny: bestNY, dist: bestDist };
+      return exit;
     }
 
     /**
@@ -1196,6 +1388,96 @@ export default function (parentClass) {
     }
 
 
+    // Replaces every bound: the rectangle (null = the whole layout) and the circle.
+    _setBounds(enabled, rect) {
+      this._constrainToLayout      = enabled;
+      this._constraintBounds       = rect;
+      this._constraintBoundsUID    = -1;
+      this._constraintBoundsMargin = null;
+      this._circularConstraint     = null;
+      this._circularConstraintUID  = -1;
+      this._atCircularEdge         = false;
+      this._circularEdge           = 0;
+      this._hasRotAngle            = false;
+      this._boundsAppliedByFollow  = false; // the new bounds count from the next tick
+    }
+
+    _setBoundsToInstance(anchor, margin) {
+      this._setBounds(true, null);
+      this._constraintBoundsUID    = anchor.uid;
+      this._constraintBoundsMargin = Number(margin) || 0;
+      this._updateTrackedBounds();
+    }
+
+    // If the bounds are pinned to an object, rebuild the rectangle from it: its bounding box
+    // minus the margin, or stored half-extents around its position so there's no drift.
+    _updateTrackedBounds() {
+      if (this._constraintBoundsUID === -1) return;
+      const anchor = this._getRuntimeInstanceByUid(this._constraintBoundsUID);
+      if (!anchor) {
+        this._constraintBoundsUID = -1; // anchor destroyed; keep last known bounds
+        return;
+      }
+      if (this._constraintBoundsMargin === null) {
+        const hw = this._constraintBoundsHalfW;
+        const hh = this._constraintBoundsHalfH;
+        this._constraintBounds = {
+          left:   anchor.x - hw,
+          top:    anchor.y - hh,
+          right:  anchor.x + hw,
+          bottom: anchor.y + hh,
+        };
+        return;
+      }
+      // A margin larger than the object leaves only its middle.
+      const box = anchor.getBoundingBox();
+      const mx  = Math.min(this._constraintBoundsMargin, (box.right - box.left) / 2);
+      const my  = Math.min(this._constraintBoundsMargin, (box.bottom - box.top) / 2);
+      this._constraintBounds = {
+        left:   box.left + mx,
+        top:    box.top + my,
+        right:  box.right - mx,
+        bottom: box.bottom - my,
+      };
+    }
+
+    _getBoundsEdge(side) {
+      const b = this._constraintBounds;
+      switch (side) {
+        case "left":   return b?.left   ?? 0;
+        case "top":    return b?.top    ?? 0;
+        case "right":  return b?.right  ?? this.runtime.layout.width;
+        case "bottom": return b?.bottom ?? this.runtime.layout.height;
+        default:       return 0;
+      }
+    }
+
+    // Angle (0–360), distance and pull (0–1 between min and max radius) of the cursor in its
+    // circle. All 0 without a circle.
+    _getCircleAngle() {
+      const cc = this._circularConstraint;
+      if (!cc) return 0;
+      const angle = Math.atan2(this.instance.y - cc.cy, this.instance.x - cc.cx) * (180 / Math.PI);
+      return angle < 0 ? angle + 360 : angle;
+    }
+
+    _getCircleDistance() {
+      const cc = this._circularConstraint;
+      return cc ? Math.hypot(this.instance.x - cc.cx, this.instance.y - cc.cy) : 0;
+    }
+
+    _getCirclePull() {
+      const cc = this._circularConstraint;
+      if (!cc || cc.maxRadius <= cc.minRadius) return 0; // a dial has no pull range
+      const t = (this._getCircleDistance() - cc.minRadius) / (cc.maxRadius - cc.minRadius);
+      return Math.max(0, Math.min(1, t));
+    }
+
+    _triggerEdgeHit(edge) {
+      this._hitEdge = edge;
+      this._trigger("OnEdgeHit");
+    }
+
     /**
      * Clamps the cursor inside the active constraint rectangle and fires
      * OnLayoutEdgeHit when the cursor first touches a boundary.
@@ -1208,23 +1490,7 @@ export default function (parentClass) {
     _applyLayoutConstraint() {
       if (!this._constrainToLayout) return;
 
-      // If the bounds are pinned to an object, pull its center each tick and
-      // rebuild the rect from the stored half-extents so there's no drift.
-      if (this._constraintBoundsUID !== -1) {
-        const anchor = this._getRuntimeInstanceByUid(this._constraintBoundsUID);
-        if (anchor) {
-          const hw = this._constraintBoundsHalfW;
-          const hh = this._constraintBoundsHalfH;
-          this._constraintBounds = {
-            left:   anchor.x - hw,
-            top:    anchor.y - hh,
-            right:  anchor.x + hw,
-            bottom: anchor.y + hh,
-          };
-        } else {
-          this._constraintBoundsUID = -1; // anchor destroyed; keep last known bounds
-        }
-      }
+      this._updateTrackedBounds();
 
       const inst   = this.instance;
       const bounds = this._constraintBounds ?? {
@@ -1233,7 +1499,8 @@ export default function (parentClass) {
         right:  this.runtime.layout.width,
         bottom: this.runtime.layout.height,
       };
-      let clamped = false;
+      let edgeX = 0;
+      let edgeY = 0;
 
       // Clamp X; reflect the inward velocity when constraint bounce is on, else
       // zero it. A reflection (not a plain clamp) is what fires On Bounce.
@@ -1243,14 +1510,14 @@ export default function (parentClass) {
           if (this._bounceConstraints) { this._velX = -this._velX; this._bouncedThisTick = true; }
           else this._velX = 0;
         }
-        clamped = true;
+        edgeX = EDGE_LEFT;
       } else if (inst.x > bounds.right) {
         inst.x = bounds.right;
         if (this._velX > 0) {
           if (this._bounceConstraints) { this._velX = -this._velX; this._bouncedThisTick = true; }
           else this._velX = 0;
         }
-        clamped = true;
+        edgeX = EDGE_RIGHT;
       }
 
       // Clamp Y; reflect the inward velocity when constraint bounce is on, else zero it.
@@ -1260,15 +1527,21 @@ export default function (parentClass) {
           if (this._bounceConstraints) { this._velY = -this._velY; this._bouncedThisTick = true; }
           else this._velY = 0;
         }
-        clamped = true;
+        edgeY = EDGE_TOP;
       } else if (inst.y > bounds.bottom) {
         inst.y = bounds.bottom;
         if (this._velY > 0) {
           if (this._bounceConstraints) { this._velY = -this._velY; this._bouncedThisTick = true; }
           else this._velY = 0;
         }
-        clamped = true;
+        edgeY = EDGE_BOTTOM;
       }
+
+      const clamped  = edgeX !== 0 || edgeY !== 0;
+      const newEdgeX = edgeX !== 0 && edgeX !== this._edgeX;
+      const newEdgeY = edgeY !== 0 && edgeY !== this._edgeY;
+      this._edgeX = edgeX;
+      this._edgeY = edgeY;
 
       // Edge-hit trigger: fire once on first contact, reset when free
       if (clamped && !this._atLayoutEdge) {
@@ -1277,6 +1550,8 @@ export default function (parentClass) {
       } else if (!clamped) {
         this._atLayoutEdge = false;
       }
+      if (newEdgeX) this._triggerEdgeHit(edgeX);
+      if (newEdgeY) this._triggerEdgeHit(edgeY);
     }
 
     /**
@@ -1418,6 +1693,7 @@ export default function (parentClass) {
       if (edge !== 0 && !this._atCircularEdge) {
         this._atCircularEdge = true;
         this._trigger("OnCircularEdgeHit");
+        this._triggerEdgeHit(edge === 1 ? EDGE_CIRCLE_OUTER : EDGE_CIRCLE_INNER);
       } else if (edge === 0) {
         this._atCircularEdge = false;
       }
@@ -1504,6 +1780,8 @@ export default function (parentClass) {
           { name: "$AxisY",           value: this._axisY },
           { name: "$LastPressed",     value: this._lastInteractPressedId  || "—" },
           { name: "$LastReleased",    value: this._lastInteractReleasedId || "—" },
+          { name: "$Snapping",        value: this._homingEnabled ? ["pull when near", "snap when near", "snap when touching"][this._homingMode] : "off" },
+          { name: "$SnapTargets",     value: this._homingTargets.size },
           { name: "$CircularConstraint", value: this._circularConstraint ? "on" : "off" },
           { name: "$Rotation",        value: Math.round(this._totalRotation) + "°" },
           { name: "$CircularReturn",  value: this._circularReturnStrength > 0 ? this._circularReturnStrength : "off" },
@@ -1546,6 +1824,10 @@ export default function (parentClass) {
       this._lastInteractPressedId  = "";
       this._lastInteractReleasedId = "";
       this._controlInteractHeld    = false;
+      this._clickTicks.clear();
+      this._snappedUID             = -1;
+      this._followPending          = FOLLOW_NONE;
+      this._boundsAppliedByFollow  = false;
       // Saves from before 1.3 have no autoHidden field.
       this._autoHidden      = !!o?.autoHidden;
       this._pendingAutoHide = false;

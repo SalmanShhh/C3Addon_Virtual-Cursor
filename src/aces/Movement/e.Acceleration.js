@@ -1,6 +1,6 @@
 export const config = {
   returnType: "number",
-  description: "Returns the current acceleration in pixels per second squared.",
+  description: "The acceleration, in pixels per second per second.",
   params: [],
 };
 

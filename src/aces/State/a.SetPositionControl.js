@@ -1,17 +1,15 @@
 export const config = {
-  listName: "Set Position Control",
-  displayText: "{my}: Set position control {0}",
-  description:
-    "Sets whether this behavior controls the object's position, or hands control to another system such as a Tween. " +
-    "Movement state is kept, so switching back resumes from the object's current position.",
+  listName: "Set moved by",
+  displayText: "{my}: Let {0} move the object",
+  description: "Let something else move the object for a while, such as a Tween, then give it back to the cursor.",
   params: [
     {
       id: "owner",
-      name: "Controlled by",
-      desc: "Behavior = this behavior sets the position each tick; External = another system does",
+      name: "Moved by",
+      desc: "What moves the object from now on.",
       type: "combo",
       initialValue: "behavior",
-      items: [{ behavior: "Behavior" }, { external: "External" }],
+      items: [{ behavior: "Virtual Cursor" }, { external: "other behaviors" }],
     },
   ],
 };

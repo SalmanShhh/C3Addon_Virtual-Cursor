@@ -1,7 +1,7 @@
 export const config = {
-  listName: "Set Acceleration",
+  listName: "Set acceleration",
   displayText: "{my}: Set acceleration to {0}",
-  description: "Sets how fast the cursor speeds up when input is held, in px/s².",
+  description: "Set how quickly the cursor speeds up, in pixels per second per second.",
   params: [
     {
       id: "rate",
