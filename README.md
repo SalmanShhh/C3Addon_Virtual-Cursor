@@ -55,10 +55,10 @@ npm run dev
 ```
 
 ## Examples Files
-| Description | Download |
-| --- | --- |
-| Virtual Cursor Example | [<img src="https://placehold.co/120x30/4493f8/FFF?text=Download&font=montserrat" width="120"/>](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/raw/refs/heads/main/examples/Virtual%20Cursor%20Example.c3p) |
-| Virtual Cursor Examples | [<img src="https://placehold.co/120x30/4493f8/FFF?text=Download&font=montserrat" width="120"/>](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/raw/refs/heads/main/examples/Virtual%20Cursor%20Examples.c3p) |
+| Images | Description | Download |
+| --- | --- | --- |
+| <img src="./examples/Virtual Cursor Example.png" width="100" /> | Virtual Cursor Example | [<img src="https://placehold.co/120x30/4493f8/FFF?text=Download&font=montserrat" width="120"/>](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/raw/refs/heads/main/examples/Virtual%20Cursor%20Example.c3p) |
+| <img src="./examples/Virtual Cursor Feature Tour 00 Menu.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 01 Controls.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 02 Follow the mouse.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 03 Press things.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 04 Drag things.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 05 Snap to objects.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 06 Walls and bouncing.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 07 Stay inside.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 08 Turn a dial.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 09 On-screen joystick.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 10 Slingshot.png" width="100" /><img src="./examples/Virtual Cursor Feature Tour 11 Cutscene.png" width="100" /> | Virtual Cursor Feature Tour | [<img src="https://placehold.co/120x30/4493f8/FFF?text=Download&font=montserrat" width="120"/>](https://github.com/SalmanShhh/C3Addon_Virtual-Cursor/raw/refs/heads/main/examples/Virtual%20Cursor%20Feature%20Tour.c3p) |
 
 ---
 ## Properties

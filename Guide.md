@@ -2,21 +2,21 @@
 
 Virtual Cursor is a behavior that turns any object into a cursor. The player can move it with a keyboard, a gamepad, a mouse or a finger, and it can press buttons, drag things, snap to objects, stop at walls and stay inside an area. You get one pointer that works the same on every device, plus ready-made parts for dials, joysticks, slingshots, aiming and anything else that moves like a cursor.
 
-**See it working:** open `Examples/Virtual Cursor Examples.c3p`. It needs only Virtual Cursor. Each layout shows one feature with a short event sheet, so you can copy the part you need:
+**See it working:** open `examples/Virtual Cursor Feature Tour.c3p`. It needs only Virtual Cursor. Each layout shows one feature with a short event sheet, so you can copy the part you need:
 
-| Layout | Shows |
-|---|---|
-| 1 Controls | Keyboard and gamepad without events, directions, speed |
-| 2 Follow the mouse | Mouse, touch and trailing objects |
-| 3 Press things | Is over object, On button pressed |
-| 4 Drag things | Is button down |
-| 5 Snap to objects | Aim assist and magnetic menus |
-| 6 Walls and bouncing | Solids and bounce |
-| 7 Stay inside | Bounds of a moving object |
-| 8 Turn a dial | Circle bounds, counting turns |
-| 9 On-screen joystick | Circle bounds with spring back |
-| 10 Slingshot | Pull back and shoot |
-| 11 Cutscene | A Tween moves the cursor for a while |
+| Layout | Shows | Picture |
+|---|---|---|
+| 1 Controls | Keyboard and gamepad without events, directions, speed | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2001%20Controls.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2001%20Controls.png" width="240" alt="Controls"></a> |
+| 2 Follow the mouse | Mouse, touch and trailing objects | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2002%20Follow%20the%20mouse.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2002%20Follow%20the%20mouse.png" width="240" alt="Follow the mouse"></a> |
+| 3 Press things | Is over object, On button pressed | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2003%20Press%20things.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2003%20Press%20things.png" width="240" alt="Press things"></a> |
+| 4 Drag things | Is button down | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2004%20Drag%20things.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2004%20Drag%20things.png" width="240" alt="Drag things"></a> |
+| 5 Snap to objects | Aim assist and magnetic menus | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2005%20Snap%20to%20objects.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2005%20Snap%20to%20objects.png" width="240" alt="Snap to objects"></a> |
+| 6 Walls and bouncing | Solids and bounce | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2006%20Walls%20and%20bouncing.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2006%20Walls%20and%20bouncing.png" width="240" alt="Walls and bouncing"></a> |
+| 7 Stay inside | Bounds of a moving object | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2007%20Stay%20inside.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2007%20Stay%20inside.png" width="240" alt="Stay inside"></a> |
+| 8 Turn a dial | Circle bounds, counting turns | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2008%20Turn%20a%20dial.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2008%20Turn%20a%20dial.png" width="240" alt="Turn a dial"></a> |
+| 9 On-screen joystick | Circle bounds with spring back | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2009%20On-screen%20joystick.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2009%20On-screen%20joystick.png" width="240" alt="On-screen joystick"></a> |
+| 10 Slingshot | Pull back and shoot | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2010%20Slingshot.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2010%20Slingshot.png" width="240" alt="Slingshot"></a> |
+| 11 Cutscene | A Tween moves the cursor for a while | <a href="examples/Virtual%20Cursor%20Feature%20Tour%2011%20Cutscene.png"><img src="examples/Virtual%20Cursor%20Feature%20Tour%2011%20Cutscene.png" width="240" alt="Cutscene"></a> |
 
 ## Table of Contents
 
@@ -37,7 +37,7 @@ Virtual Cursor is a behavior that turns any object into a cursor. The player can
 15. [Triggers Reference](#15-triggers-reference)
 16. [System Use Cases](#16-system-use-cases)
 17. [Game Use Cases](#17-game-use-cases)
-18. [Working with ButtonKit, UIForge, UIDirector and Flourish Cue](#18-working-with-buttonkit-uiforge-uidirector-and-flourish-cue)
+18. [Working with ButtonKit, Menu Navigator, UIDirector and Flourish Cue](#18-working-with-buttonkit-menu-navigator-uidirector-and-flourish-cue)
 19. [C3 Debugger](#19-c3-debugger)
 20. [Scripting](#20-scripting)
 21. [Tips and Common Mistakes](#21-tips-and-common-mistakes)
@@ -1754,14 +1754,14 @@ A lower strength makes wider curves. Destroyed enemies are forgotten by themselv
 
 ---
 
-## 18. Working with ButtonKit, UIForge, UIDirector and Flourish Cue
+## 18. Working with ButtonKit, Menu Navigator, UIDirector and Flourish Cue
 
 Virtual Cursor works on its own. If you also use one of these addons, they find the cursor by themselves. There is nothing to connect.
 
 | Addon | What you get |
 |---|---|
 | **ButtonKit** | Buttons treat the cursor like a mouse. They show their hover and pressed looks, and pressing the cursor's button clicks them |
-| **UIForge** | While the cursor is on, the stick, arrows and confirm belong to it. The D-pad and Tab still jump from button to button, and take the cursor along |
+| **Menu Navigator** (called UIForge before version 1.4) | While the cursor is on, the stick, arrows and confirm belong to it. The D-pad and Tab still jump from button to button, and take the cursor along |
 | **UIDirector** | Buttons on a hidden or inactive screen ignore the cursor. While a layer slides, UIDirector moves the cursor with it and gives it back |
 | **Flourish Cue** | The cursor can press buttons once they have opened |
 
@@ -1784,11 +1784,11 @@ Event: Keyboard: On E pressed
 
 ### Pattern 2: a pointer on the map, normal menus elsewhere
 
-With UIForge, turn the cursor on only where a pointer helps. In other menus the stick moves from button to button again.
+With Menu Navigator, turn the cursor on only where a pointer helps. In other menus the stick moves from button to button again.
 
 ```
-Event: UIForge: On menu changed
-  Condition: UIForge: "WorldMap" is the current menu
+Event: MenuNavigator: On menu changed
+  Condition: MenuNavigator: "WorldMap" is the current menu
     Action: Cursor: Set enabled True
     Action: Cursor: Set visible
   Condition: System: Else
@@ -1808,7 +1808,7 @@ Event: System: On start of layout
 
 ### Pattern 4: a pause pop-up that stops the game
 
-UIDirector can set the game time scale to 0 while a pop-up is open. UIForge ignores the time scale, but the cursor does not, so its keys and stick stop. Turn the cursor off for that pop-up and let UIForge handle it:
+UIDirector can set the game time scale to 0 while a pop-up is open. Menu Navigator ignores the time scale, but the cursor does not, so its keys and stick stop. Turn the cursor off for that pop-up and let Menu Navigator handle it:
 
 ```
 Event: UIDirector: On "Pause" opened
